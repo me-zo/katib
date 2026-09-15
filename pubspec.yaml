@@ -1,0 +1,40 @@
+name: katib
+description: "كاتِب (Katib) — The Scribe: A Flutter waqf app for recording and witnessing loan/debt contracts, inspired by Quran 2:282"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  provider: ^6.1.2
+  get_it: ^7.7.0
+  dartz: ^0.10.1
+  shared_preferences: ^2.3.4
+  connectivity_plus: ^6.1.1
+  responsive_framework: ^1.5.1
+  google_fonts: ^6.2.1
+  drift: ^2.22.1
+  sqlite3_flutter_libs: ^0.5.28
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  supabase_flutter: ^2.8.3
+  http: ^1.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  drift_dev: ^2.22.1
+  build_runner: ^2.4.14
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - lib/app/localization/resources/en.json
+    - lib/app/localization/resources/ar.json

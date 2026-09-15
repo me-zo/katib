@@ -1,0 +1,62 @@
+{
+  "app.title": "كاتِب",
+  "app.subtitle": "الكاتب",
+  "core.fixtures.unknownError": "حدث خطأ غير معروف",
+  "home.title": "العقود",
+  "home.subtitle": "سجّل عقودك بالعدل",
+  "home.empty": "لا توجد عقود بعد",
+  "home.newContract": "عقد جديد",
+  "settings.title": "الإعدادات",
+  "settings.language": "اللغة",
+  "settings.theme": "المظهر",
+  "settings.theme.light": "فاتح",
+  "settings.theme.dark": "داكن",
+
+  "contract.list.title": "العقود",
+  "contract.list.emptyHint": "اضغط + لإنشاء أول عقد",
+  "contract.retry": "إعادة المحاولة",
+
+  "contract.detail.title": "تفاصيل العقد",
+  "contract.detail.info": "معلومات العقد",
+  "contract.detail.parties": "الأطراف",
+
+  "contract.form.createTitle": "عقد جديد",
+  "contract.form.editTitle": "تعديل العقد",
+  "contract.form.save": "حفظ",
+  "contract.form.create": "إنشاء العقد",
+
+  "contract.type": "النوع",
+  "contract.type.deferred": "مؤجل",
+  "contract.type.immediate": "فوري",
+  "contract.amount": "المبلغ",
+  "contract.currency": "العملة",
+  "contract.purpose": "الغرض",
+  "contract.createdDate": "تاريخ الإنشاء",
+  "contract.dueDate": "تاريخ الاستحقاق",
+  "contract.dueDate.select": "اختر تاريخ الاستحقاق (اختياري)",
+  "contract.lender": "المُقرض",
+  "contract.borrower": "المُقترض",
+  "contract.guardian": "الولي",
+  "contract.notes": "ملاحظات",
+
+  "contract.status.draft": "مسودة",
+  "contract.status.active": "نشط",
+  "contract.status.settled": "مسدد",
+  "contract.status.overdue": "متأخر",
+
+  "contract.edit": "تعديل",
+  "contract.delete": "حذف",
+  "contract.cancel": "إلغاء",
+  "contract.delete.title": "حذف العقد",
+  "contract.delete.confirm": "هل أنت متأكد من حذف هذا العقد؟ لا يمكن التراجع عن هذا الإجراء.",
+  "contract.delete.success": "تم حذف العقد بنجاح",
+  "contract.delete.error": "فشل حذف العقد",
+
+  "contract.create.success": "تم إنشاء العقد بنجاح",
+  "contract.create.error": "فشل إنشاء العقد",
+  "contract.update.success": "تم تحديث العقد بنجاح",
+  "contract.update.error": "فشل تحديث العقد",
+
+  "contract.validation.required": "مطلوب",
+  "contract.validation.invalidNumber": "أدخل رقماً صحيحاً"
+}

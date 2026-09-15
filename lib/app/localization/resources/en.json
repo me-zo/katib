@@ -1,0 +1,62 @@
+{
+  "app.title": "Katib",
+  "app.subtitle": "The Scribe",
+  "core.fixtures.unknownError": "An unknown error occurred",
+  "home.title": "Contracts",
+  "home.subtitle": "Record your contracts with justice",
+  "home.empty": "No contracts yet",
+  "home.newContract": "New Contract",
+  "settings.title": "Settings",
+  "settings.language": "Language",
+  "settings.theme": "Theme",
+  "settings.theme.light": "Light",
+  "settings.theme.dark": "Dark",
+
+  "contract.list.title": "Contracts",
+  "contract.list.emptyHint": "Tap + to create your first contract",
+  "contract.retry": "Retry",
+
+  "contract.detail.title": "Contract Details",
+  "contract.detail.info": "Contract Information",
+  "contract.detail.parties": "Parties",
+
+  "contract.form.createTitle": "New Contract",
+  "contract.form.editTitle": "Edit Contract",
+  "contract.form.save": "Save",
+  "contract.form.create": "Create Contract",
+
+  "contract.type": "Type",
+  "contract.type.deferred": "Deferred",
+  "contract.type.immediate": "Immediate",
+  "contract.amount": "Amount",
+  "contract.currency": "Currency",
+  "contract.purpose": "Purpose",
+  "contract.createdDate": "Created",
+  "contract.dueDate": "Due Date",
+  "contract.dueDate.select": "Select due date (optional)",
+  "contract.lender": "Lender",
+  "contract.borrower": "Borrower",
+  "contract.guardian": "Guardian",
+  "contract.notes": "Notes",
+
+  "contract.status.draft": "Draft",
+  "contract.status.active": "Active",
+  "contract.status.settled": "Settled",
+  "contract.status.overdue": "Overdue",
+
+  "contract.edit": "Edit",
+  "contract.delete": "Delete",
+  "contract.cancel": "Cancel",
+  "contract.delete.title": "Delete Contract",
+  "contract.delete.confirm": "Are you sure you want to delete this contract? This action cannot be undone.",
+  "contract.delete.success": "Contract deleted successfully",
+  "contract.delete.error": "Failed to delete contract",
+
+  "contract.create.success": "Contract created successfully",
+  "contract.create.error": "Failed to create contract",
+  "contract.update.success": "Contract updated successfully",
+  "contract.update.error": "Failed to update contract",
+
+  "contract.validation.required": "Required",
+  "contract.validation.invalidNumber": "Enter a valid number"
+}
