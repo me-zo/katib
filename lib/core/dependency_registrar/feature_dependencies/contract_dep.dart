@@ -32,6 +32,9 @@ void contractDependencies(GetIt sl) {
   sl.registerFactory<DeleteContract>(
     () => DeleteContract(sl<ContractRepository>()),
   );
+  sl.registerFactory<DeleteAllContracts>(
+    () => DeleteAllContracts(sl<ContractRepository>()),
+  );
 
   // Presentation
   sl.registerFactory<ContractProvider>(
@@ -41,7 +44,7 @@ void contractDependencies(GetIt sl) {
       createContract: sl<CreateContract>(),
       updateContract: sl<UpdateContract>(),
       deleteContract: sl<DeleteContract>(),
+      deleteAllContracts: sl<DeleteAllContracts>(),
     ),
   );
 }
-

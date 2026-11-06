@@ -9,7 +9,8 @@ class ContractLocalSource {
   Future<List<Contract>> getAllContracts() {
     return (_db.select(_db.contracts)
           ..orderBy([
-            (t) => OrderingTerm(expression: t.createdDate, mode: OrderingMode.desc),
+            (t) => OrderingTerm(
+                expression: t.createdDate, mode: OrderingMode.desc),
           ]))
         .get();
   }
@@ -17,7 +18,8 @@ class ContractLocalSource {
   Stream<List<Contract>> watchAllContracts() {
     return (_db.select(_db.contracts)
           ..orderBy([
-            (t) => OrderingTerm(expression: t.createdDate, mode: OrderingMode.desc),
+            (t) => OrderingTerm(
+                expression: t.createdDate, mode: OrderingMode.desc),
           ]))
         .watch();
   }
@@ -38,5 +40,8 @@ class ContractLocalSource {
   Future<int> deleteContract(int id) {
     return (_db.delete(_db.contracts)..where((t) => t.id.equals(id))).go();
   }
-}
 
+  Future<int> deleteAllContracts() {
+    return _db.delete(_db.contracts).go();
+  }
+}

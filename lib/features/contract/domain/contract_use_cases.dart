@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:drift/drift.dart';
 import 'package:katib/core/errors/errors.dart';
 import 'package:katib/data/database/app_database.dart';
 import 'package:katib/features/contract/domain/contract_repository.dart';
@@ -64,3 +63,12 @@ class DeleteContract {
   }
 }
 
+class DeleteAllContracts {
+  final ContractRepository _repository;
+
+  DeleteAllContracts(this._repository);
+
+  Future<Either<Failure, int>> call() {
+    return _repository.deleteAllContracts();
+  }
+}

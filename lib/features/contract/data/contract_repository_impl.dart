@@ -4,7 +4,6 @@ import 'package:katib/core/errors/errors.dart';
 import 'package:katib/data/database/app_database.dart';
 import 'package:katib/features/contract/data/contract_local_source.dart';
 import 'package:katib/features/contract/domain/contract_repository.dart';
-import 'package:drift/drift.dart';
 
 class ContractRepositoryImpl implements ContractRepository {
   final ContractLocalSource _localSource;
@@ -50,5 +49,12 @@ class ContractRepositoryImpl implements ContractRepository {
       return Right(result);
     });
   }
-}
 
+  @override
+  Future<Either<Failure, int>> deleteAllContracts() {
+    return ErrorHandler.handleFuture(() async {
+      final result = await _localSource.deleteAllContracts();
+      return Right(result);
+    });
+  }
+}

@@ -10,8 +10,8 @@ class SettingsNotifier extends ChangeNotifier {
 
   //#region language
 
-  void setLocale(String languageCode) {
-    _preferences.setString(LanguageCodes.preferencesKey, languageCode);
+  Future<void> setLocale(String languageCode) async {
+    await _preferences.setString(LanguageCodes.preferencesKey, languageCode);
     notifyListeners();
   }
 
@@ -36,8 +36,8 @@ class SettingsNotifier extends ChangeNotifier {
 
   //#region theme
 
-  void setTheme(String theme) {
-    _preferences.setString(ThemeCodes.preferencesKey, theme);
+  Future<void> setTheme(String theme) async {
+    await _preferences.setString(ThemeCodes.preferencesKey, theme);
     notifyListeners();
   }
 

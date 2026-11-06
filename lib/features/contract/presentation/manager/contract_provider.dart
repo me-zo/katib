@@ -8,6 +8,7 @@ class ContractProvider extends BaseProvider {
   final CreateContract _createContract;
   final UpdateContract _updateContract;
   final DeleteContract _deleteContract;
+  final DeleteAllContracts _deleteAllContracts;
 
   ContractProvider({
     required GetContracts getContracts,
@@ -15,11 +16,13 @@ class ContractProvider extends BaseProvider {
     required CreateContract createContract,
     required UpdateContract updateContract,
     required DeleteContract deleteContract,
+    required DeleteAllContracts deleteAllContracts,
   })  : _getContracts = getContracts,
         _getContractById = getContractById,
         _createContract = createContract,
         _updateContract = updateContract,
-        _deleteContract = deleteContract;
+        _deleteContract = deleteContract,
+        _deleteAllContracts = deleteAllContracts;
 
   // ─── State ───────────────────────────────────────────────────────────
 
@@ -138,5 +141,26 @@ class ContractProvider extends BaseProvider {
     setIdle();
     return success;
   }
-}
 
+  Future<bool> resetDatabase() async {
+    setBusy();
+    _errorMessage = null;
+
+    final result = await _deleteAllContracts();
+    var success = false;
+
+    result.fold(
+      (failure) {
+        _errorMessage = failure.message;
+      },
+      (_) {
+        _contracts = [];
+        _selectedContract = null;
+        success = true;
+      },
+    );
+
+    setIdle();
+    return success;
+  }
+}

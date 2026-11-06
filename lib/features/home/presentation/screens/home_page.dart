@@ -3,6 +3,7 @@ import 'package:katib/core/exports.dart';
 import 'package:katib/features/contract/presentation/manager/contract_provider.dart';
 import 'package:katib/features/contract/presentation/screens/contract_detail_page.dart';
 import 'package:katib/features/contract/presentation/screens/contract_form_page.dart';
+import 'package:katib/features/settings/presentation/screens/settings_page.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatelessWidget {
@@ -18,6 +19,14 @@ class HomePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(resources?.translate('home.title') ?? 'Contracts'),
+        actions: [
+          IconButton(
+            tooltip: resources?.translate('settings.title') ?? 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () =>
+                Navigator.of(context).pushNamed(SettingsPage.routeName),
+          ),
+        ],
       ),
       body: Consumer<ContractProvider>(
         builder: (context, provider, _) {
@@ -46,8 +55,7 @@ class HomePage extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      resources?.translate('home.empty') ??
-                          'No contracts yet',
+                      resources?.translate('home.empty') ?? 'No contracts yet',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Colors.grey,
                           ),

@@ -57,6 +57,11 @@ lib/
 │       └── settings_notifier.dart      # ChangeNotifier for theme/locale
 └── features/                           # Feature modules
     ├── route_generator.dart            # Custom onGenerateRoute routing
+    ├── contract/                       # Contract data, domain & presentation layers
+    ├── settings/
+    │   └── presentation/
+    │       └── screens/
+    │           └── settings_page.dart  # Theme, locale & database reset
     └── home/
         └── presentation/
             ├── manager/
@@ -111,12 +116,13 @@ flutter run
 - [x] Connectivity checker
 - [x] Splash screen → Home page flow
 
-### ⬜ Phase 1 — Contract CRUD
-- [ ] Create contract form (type, amount, currency, purpose, due date)
-- [ ] Lender & Borrower party fields
-- [ ] Contract list view
-- [ ] Contract detail view
-- [ ] Edit & delete contracts
+### ✅ Phase 1 — Contract CRUD (Complete)
+- [x] Create contract form (type, amount, currency, purpose, due date)
+- [x] Lender & Borrower party fields
+- [x] Contract list view
+- [x] Contract detail view
+- [x] Edit & delete contracts
+- [x] Settings page (theme, locale, database reset)
 
 ### ⬜ Phase 2 — Witnesses & Parties
 - [ ] Witness management per contract
