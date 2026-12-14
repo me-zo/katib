@@ -3,7 +3,7 @@
 > *"O believers! When you contract a loan for a fixed period of time, commit it to writing."*
 > — Quran, Surah Al-Baqarah (2:282)
 
-A Flutter **waqf (صدقة جارية)** application for recording, witnessing, and managing loan/debt contracts — inspired by the divine guidance in Quran 2:282.
+A Free open-source **waqf (صدقة جارية)** Flutter application for recording, witnessing, and managing loan/debt contracts — inspired by the divine guidance in Quran 2:282.
 
 ## 🕌 Purpose
 
@@ -22,7 +22,7 @@ This app serves as a digital **scribe (كاتِب)** that helps Muslims document
 
 ## 🏗️ Architecture
 
-This project follows **Clean Architecture** principles inspired by [mezo's architecture pattern](https://wes.ghe.com/mzeidan/e_invoice_qrcode_reader):
+This project follows **Clean Architecture** principles inspired by [mezo's architecture pattern](https://github.com/me-zo/architecture):
 
 ```
 lib/
@@ -94,7 +94,7 @@ lib/
 
 ### Setup
 ```bash
-git clone https://wes.ghe.com/mzeidan/katib.git
+git clone https://github.com/me-zo/katib.git
 cd katib
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
@@ -138,10 +138,6 @@ flutter run
 - [ ] PDF export of contracts
 - [ ] Payment reminders / notifications
 - [ ] Supabase cloud sync (minimal)
-
-## 🤝 Contributing
-
-This is a **waqf project** — contributions are welcome and rewarded إن شاء الله.
 
 ## 📜 License
 
