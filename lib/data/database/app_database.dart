@@ -14,7 +14,8 @@ class Contracts extends Table {
   RealColumn get amount => real()();
   TextColumn get currency => text().withDefault(const Constant('SAR'))();
   TextColumn get purpose => text().nullable()();
-  DateTimeColumn get createdDate => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdDate =>
+      dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get dueDate => dateTime().nullable()();
   TextColumn get status => text().withDefault(const Constant('draft'))();
   TextColumn get lenderName => text()();
@@ -23,12 +24,74 @@ class Contracts extends Table {
   TextColumn get notes => text().nullable()();
 }
 
-@DriftDatabase(tables: [Contracts])
+class ContractParties extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get contractId =>
+      integer().references(Contracts, #id, onDelete: KeyAction.cascade)();
+  IntColumn get contactId => integer()
+      .nullable()
+      .references(Contacts, #id, onDelete: KeyAction.setNull)();
+  TextColumn get role => text()();
+  TextColumn get name => text()();
+  TextColumn get contact => text().nullable()();
+  TextColumn get relationship => text().nullable()();
+  TextColumn get representedRole => text().nullable()();
+}
+
+class Contacts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get contact => text().nullable()();
+}
+
+@DriftDatabase(tables: [Contracts, ContractParties, Contacts])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 3) {
+            await m.createTable(contacts);
+          }
+          if (from < 2) {
+            await m.createTable(contractParties);
+            await customStatement('''
+              INSERT INTO contract_parties
+                (contract_id, role, name, represented_role)
+              SELECT id, 'lender', lender_name, NULL FROM contracts
+              UNION ALL
+              SELECT id, 'borrower', borrower_name, NULL FROM contracts
+              UNION ALL
+              SELECT id, 'guardian', guardian_name, 'borrower'
+              FROM contracts
+              WHERE guardian_name IS NOT NULL AND TRIM(guardian_name) != ''
+            ''');
+          }
+          if (from < 3) {
+            if (from >= 2) {
+              await m.addColumn(contractParties, contractParties.contactId);
+            }
+            await customStatement('''
+              INSERT INTO contacts (name, contact)
+              SELECT DISTINCT name, contact FROM contract_parties
+            ''');
+            await customStatement('''
+              UPDATE contract_parties
+              SET contact_id = (
+                SELECT id FROM contacts
+                WHERE contacts.name = contract_parties.name
+                  AND contacts.contact IS contract_parties.contact
+                LIMIT 1
+              )
+            ''');
+          }
+        },
+      );
 }
 
 LazyDatabase _openConnection() {

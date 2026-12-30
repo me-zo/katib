@@ -1,5 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:katib/core/dependency_registrar/feature_dependencies/home_dep.dart';
+import 'package:katib/core/dependency_registrar/feature_dependencies/contacts_dep.dart';
 import 'package:katib/data/shared_preferences/settings_notifier.dart';
 import 'package:katib/data/database/app_database.dart';
 import 'package:get_it/get_it.dart';
@@ -27,5 +28,6 @@ class Dependencies {
 
     homeDependencies(sl);
     contractDependencies(sl);
+    contactsDependencies(sl);
   }
 }

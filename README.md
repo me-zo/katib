@@ -3,7 +3,7 @@
 > *"O believers! When you contract a loan for a fixed period of time, commit it to writing."*
 > — Quran, Surah Al-Baqarah (2:282)
 
-A Free open-source **waqf (صدقة جارية)** Flutter application for recording, witnessing, and managing loan/debt contracts — inspired by the divine guidance in Quran 2:282.
+A Flutter **waqf (صدقة جارية)** application for recording, witnessing, and managing loan/debt contracts — inspired by the divine guidance in Quran 2:282.
 
 ## 🕌 Purpose
 
@@ -22,7 +22,7 @@ This app serves as a digital **scribe (كاتِب)** that helps Muslims document
 
 ## 🏗️ Architecture
 
-This project follows **Clean Architecture** principles inspired by [mezo's architecture pattern](https://github.com/me-zo/architecture):
+This project follows **Clean Architecture** principles inspired by [mezo's architecture pattern](https://wes.ghe.com/mzeidan/e_invoice_qrcode_reader):
 
 ```
 lib/
@@ -47,29 +47,56 @@ lib/
 │   │   ├── errors.dart                 # Failure class + FailureActions enum
 │   │   └── error_handler.dart          # ErrorHandler with dartz Either
 │   ├── fixtures/                       # Constants (app keys, language/theme codes)
-│   ├── helpers/                        # Utility functions
+│   ├── helpers/
+│   │   └── common_helper.dart          # Shared snackbar and date helpers
 │   └── network/
 │       └── connection_checker.dart     # Abstract + Impl connectivity check
 ├── data/                               # Data layer (global)
 │   ├── database/
-│   │   └── app_database.dart           # Drift database with tables
+│   │   └── app_database.dart           # Shared Drift database with contracts, parties, and contacts
 │   └── shared_preferences/
 │       └── settings_notifier.dart      # ChangeNotifier for theme/locale
 └── features/                           # Feature modules
     ├── route_generator.dart            # Custom onGenerateRoute routing
-    ├── contract/                       # Contract data, domain & presentation layers
-    ├── settings/
+    ├── home/
     │   └── presentation/
+    │       ├── home_provider.dart      # Provider lives at presentation root
     │       └── screens/
-    │           └── settings_page.dart  # Theme, locale & database reset
-    └── home/
+    │           ├── splash.dart         # Splash screen
+    │           └── home_page.dart      # Dashboard placeholder and navigation drawer
+    ├── contract/
+    │   ├── data/                       # Local source and repository implementation
+    │   ├── domain/                     # Repository contracts and use cases
+    │   └── presentation/
+    │       ├── contract_provider.dart  # Provider lives at presentation root
+    │       └── screens/
+    │           ├── contract_parties_page.dart # Per-contract witnesses/guardians
+    │           └── ...                 # Contract CRUD and detail screens
+    ├── contacts/
+    │   ├── data/
+    │   │   ├── contacts_local_source.dart # Contact persistence and contract snapshot updates
+    │   │   └── contacts_repository_impl.dart
+    │   ├── domain/
+    │   │   ├── contacts_repository.dart
+    │   │   └── contacts_use_cases.dart
+    │   └── presentation/
+    │       ├── contacts_provider.dart
+    │       ├── screens/
+    │       │   └── contacts_page.dart      # Contacts directory, picker, and phone import
+    │       └── widgets/
+    │           └── contact_autocomplete_field.dart # Shared saved-contact suggestions
+    └── settings/
         └── presentation/
-            ├── manager/
-            │   └── home_provider.dart  # HomeProvider extends BaseProvider
-            └── screens/
-                ├── splash.dart         # Splash screen
-                └── home_page.dart      # Home page
+            └── settings_page.dart      # Language and theme preferences
 ```
+
+Contacts are an independent feature with their own data, domain, and presentation
+layers. Contract and party workflows reference contacts through IDs, while
+contract persistence resolves typed names and creates missing contacts in the
+same transaction as the submitted contract or party. The shared autocomplete
+offers saved names without requiring a selection. Deleting a contract can
+optionally remove its linked contacts from the shared directory; contract party
+snapshots remain independent when a contact is deleted separately.
 
 ## 🛠️ Tech Stack
 
@@ -85,6 +112,8 @@ lib/
 | **Localization** | Custom JSON delegate (en.json / ar.json) | ❌ |
 | **Error Handling** | `dartz` (Either/Failure pattern) + `ErrorHandler` | ❌ |
 | **Responsive** | `responsive_framework` | ❌ |
+| **Phone Contacts** | `flutter_contacts` native contact picker | ❌ |
+| **Contact Management** | Dedicated contacts feature (CRUD, autocomplete, contract integration) | ❌ |
 
 ## 🚀 Getting Started
 
@@ -108,7 +137,7 @@ flutter run
 - [x] `BaseProvider` with `setBusy()`/`setIdle()` (replaces Cubits)
 - [x] `SettingsNotifier` for theme & locale switching
 - [x] Manual `GetIt` DI with per-feature dependency files
-- [x] Drift database setup with Contracts table
+- [x] Drift database setup with Contracts and ContractParties tables
 - [x] Custom JSON localization (English + Arabic)
 - [x] Light & Dark Material 3 themes
 - [x] Custom `RouteGenerator` routing
@@ -116,18 +145,21 @@ flutter run
 - [x] Connectivity checker
 - [x] Splash screen → Home page flow
 
-### ✅ Phase 1 — Contract CRUD (Complete)
+### ⬜ Phase 1 — Contract CRUD
 - [x] Create contract form (type, amount, currency, purpose, due date)
 - [x] Lender & Borrower party fields
 - [x] Contract list view
 - [x] Contract detail view
 - [x] Edit & delete contracts
-- [x] Settings page (theme, locale, database reset)
 
-### ⬜ Phase 2 — Witnesses & Parties
-- [ ] Witness management per contract
-- [ ] Guardian/representative support
-- [ ] Party roles (lender, borrower, witness, guardian)
+### ✅ Phase 2 — Witnesses & Parties
+- [x] Witness management per contract
+- [x] Guardian/representative support
+- [x] Party roles (lender, borrower, witness, guardian)
+- [x] Reusable lender/borrower contacts with optional phone contact import
+- [x] Dedicated contacts CRUD feature with shared contact autocomplete
+- [x] Automatically save newly typed contract and party names as contacts on submit
+- [x] Optional deletion of contract-linked contacts when deleting a contract
 
 ### ⬜ Phase 3 — Payments & Settlement
 - [ ] Payment recording per contract
@@ -139,6 +171,10 @@ flutter run
 - [ ] Payment reminders / notifications
 - [ ] Supabase cloud sync (minimal)
 
+## 🤝 Contributing
+
+This is a **waqf project** — contributions are welcome and rewarded إن شاء الله.
+
 ## 📜 License
 
 MIT License — free to use, modify, and distribute.
@@ -146,3 +182,9 @@ MIT License — free to use, modify, and distribute.
 ## 🤲 Waqf Notice
 
 This application is developed as **waqf (وقف)** — an ongoing charity. It is free for everyone to use. May Allah accept it from all who contribute.
+
+## 📖 Quran 2:282
+
+> يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِذَا تَدَايَنتُم بِدَيْنٍ إِلَىٰٓ أَجَلٍۢ مُّسَمًّۭى فَٱكْتُبُوهُ ۚ وَلْيَكْتُب بَّيْنَكُمْ كَاتِبٌۢ بِالْعَدْلِ ۚ وَلَا يَأْبَ كَاتِبٌ أَن يَكْتُبَ كَمَا عَلَّمَهُ ٱللَّهُ ۚ فَلْيَكْتُبْ وَلْيُمْلِلِ ٱلَّذِى عَلَيْهِ ٱلْحَقُّ وَلْيَتَّقِ ٱللَّهَ رَبَّهُۥ وَلَا يَبْخَسْ مِنْهُ شَيْـًۭٔا ۚ فَإِن كَانَ ٱلَّذِى عَلَيْهِ ٱلْحَقُّ سَفِيهًا أَوْ ضَعِيفًا أَوْ لَا يَسْتَطِيعُ أَن يُمِلَّ هُوَ فَلْيُمْلِلْ وَلِيُّهُۥ بِالْعَدْلِ ۚ وَٱسْتَشْهَدُوا۟ شَهِيدَيْنِ مِن رِّجَالِكُمْ ۖ فَإِن لَّمْ يَكُونَا رَجُلَيْنِ فَرَجُلٌۭ وَٱمْرَأَتَانِ مِمَّن تَرْضَوْنَ مِنَ ٱلشُّهَدَآءِ أَن تَضِلَّ إِحْدَىٰهُمَا فَتُذَكِّرَ إِحْدَىٰهُمَا ٱلْأُخْرَىٰ ۚ وَلَا يَأْبَ ٱلشُّهَدَآءُ إِذَا مَا دُعُوا۟ ۚ وَلَا تَسْـَٔمُوٓا۟ أَن تَكْتُبُوهُ صَغِيرًا أَوْ كَبِيرًا إِلَىٰٓ أَجَلِهِۦ ۚ ذَٰلِكُمْ أَقْسَطُ عِندَ ٱللَّهِ وَأَقْوَمُ لِلشَّهَٰدَةِ وَأَدْنَىٰٓ أَلَّا تَرْتَابُوٓا۟ ۖ إِلَّآ أَن تَكُونَ تِجَٰرَةً حَاضِرَةًۭ تُدِيرُونَهَا بَيْنَكُمْ فَلَيْسَ عَلَيْكُمْ جُنَاحٌ أَلَّا تَكْتُبُوهَا ۗ وَأَشْهِدُوٓا۟ إِذَا تَبَايَعْتُمْ ۚ وَلَا يُضَآرَّ كَاتِبٌۭ وَلَا شَهِيدٌۭ ۚ وَإِن تَفْعَلُوا۟ فَإِنَّهُۥ فُسُوقٌۢ بِكُمْ ۗ وَٱتَّقُوا۟ ٱللَّهَ ۖ وَيُعَلِّمُكُمُ ٱللَّهُ ۗ وَٱللَّهُ بِكُلِّ شَىْءٍ عَلِيمٌۭ
+
+**Sahih International:** “O believers! When you contract a loan for a fixed period of time, commit it to writing. Let the scribe maintain justice between the parties. The scribe should not refuse to write as Allah has taught them to write. They will write what the debtor dictates, bearing Allah in mind and not defrauding the debt. If the debtor is incompetent, weak, or unable to dictate, let their guardian dictate for them with justice. Call upon two of your men to witness. If two men cannot be found, then one man and two women of your choice will witness—so if one of the women forgets the other may remind her. The witnesses must not refuse when they are summoned. You must not be against writing ˹contracts˺ for a fixed period—whether the sum is small or great. This is more just ˹for you˺ in the sight of Allah, and more convenient to establish evidence and remove doubts. However, if you conduct an immediate transaction among yourselves, then there is no need for you to record it, but call upon witnesses when a deal is finalized. Let no harm come to the scribe or witnesses. If you do, then you have gravely exceeded ˹your limits˺. Be mindful of Allah, for Allah ˹is the One Who˺ teaches you. And Allah has ˹perfect˺ knowledge of all things.” - [quran.com/al-baqarah/282](https://quran.com/al-baqarah/282).

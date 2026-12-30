@@ -1,20 +1,21 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 import '../core/dependency_registrar/dependencies.dart';
 import '../data/shared_preferences/settings_notifier.dart';
-import '../features/contract/presentation/manager/contract_provider.dart';
-import '../features/home/presentation/manager/home_provider.dart';
+import '../features/contacts/presentation/contacts_provider.dart';
+import '../features/contract/presentation/contract_provider.dart';
+import '../features/home/presentation/home_provider.dart';
 import '../features/home/presentation/screens/splash.dart';
 import '../features/route_generator.dart';
 import 'localization/resources.dart';
 
 class MyApp extends StatefulWidget {
   const MyApp({
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -32,8 +33,10 @@ class _MyAppState extends State<MyApp> {
           create: (_) => sl<HomeProvider>(),
         ),
         ChangeNotifierProvider<ContractProvider>(
-          //todo this is not good to load contracts here, we should load them in the home page and not the app
-          create: (_) => sl<ContractProvider>()..loadContracts(),
+          create: (_) => sl<ContractProvider>(),
+        ),
+        ChangeNotifierProvider<ContactsProvider>(
+          create: (_) => sl<ContactsProvider>(),
         ),
       ],
       child: Consumer<SettingsNotifier>(
@@ -49,15 +52,13 @@ class _MyAppState extends State<MyApp> {
             ),
             debugShowCheckedModeBanner: false,
             restorationScopeId: 'app',
-            localizationsDelegates: const [
+            localizationsDelegates: [
               Resources.delegate,
-              GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: const [
-              Locale("en"),
-              Locale("ar"),
+              Locale('en'),
+              Locale('ar'),
             ],
             localeResolutionCallback: (locale, supportedLocales) {
               for (var supportedLocale in supportedLocales) {

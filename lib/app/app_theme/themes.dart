@@ -1,24 +1,18 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Themes {
-  static const Color _primaryLight = Color(0xFF2E7D32);
-  static const Color _primaryDark = Color(0xFF66BB6A);
+  static const Color _primaryLight = Color(0xFF124D79);
+  static const Color _primaryDark = Color(0xFF1C80C4);
 
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
     colorSchemeSeed: _primaryLight,
-    textTheme: GoogleFonts.notoSansArabicTextTheme(),
-    appBarTheme: const AppBarTheme(
-      centerTitle: true,
-      elevation: 0,
-    ),
+    textTheme: ThemeData.light().textTheme,
+    appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
     cardTheme: CardThemeData(
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       elevation: 4,
@@ -29,18 +23,11 @@ class Themes {
     useMaterial3: true,
     brightness: Brightness.dark,
     colorSchemeSeed: _primaryDark,
-    textTheme: GoogleFonts.notoSansArabicTextTheme(
-      ThemeData.dark().textTheme,
-    ),
-    appBarTheme: const AppBarTheme(
-      centerTitle: true,
-      elevation: 0,
-    ),
+    textTheme: ThemeData.dark().textTheme,
+    appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
     cardTheme: CardThemeData(
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       elevation: 4,

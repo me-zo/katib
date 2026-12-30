@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:katib/core/exports.dart';
+import 'package:katib/app/localization/resources.dart';
 import 'package:katib/core/helpers/common_helper.dart';
 import 'package:katib/data/database/app_database.dart';
-import 'package:katib/features/contract/presentation/manager/contract_provider.dart';
+import 'package:katib/features/contacts/presentation/contacts_provider.dart';
+import 'package:katib/features/contract/presentation/contract_provider.dart';
 import 'package:katib/features/contract/presentation/screens/contract_form_page.dart';
+import 'package:katib/features/contract/presentation/screens/contract_parties_page.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class ContractDetailPage extends StatelessWidget {
@@ -21,7 +23,8 @@ class ContractDetailPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(resources?.translate('contract.detail.title') ?? 'Contract Details'),
+        title: Text(resources?.translate('contract.detail.title') ??
+            'Contract Details'),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
@@ -40,6 +43,15 @@ class ContractDetailPage extends StatelessWidget {
             icon: const Icon(Icons.delete),
             tooltip: resources?.translate('contract.delete') ?? 'Delete',
             onPressed: () => _confirmDelete(context, resources),
+          ),
+          IconButton(
+            icon: const Icon(Icons.people_alt_outlined),
+            tooltip: resources?.translate('contract.parties.manage') ??
+                'Manage parties',
+            onPressed: () => Navigator.of(context).pushNamed(
+              ContractPartiesPage.routeName,
+              arguments: contract.id,
+            ),
           ),
         ],
       ),
@@ -63,7 +75,8 @@ class ContractDetailPage extends StatelessWidget {
                         children: [
                           Text(
                             resources?.translate('contract.amount') ?? 'Amount',
-                            style: textTheme.bodySmall?.copyWith(color: Colors.grey),
+                            style: textTheme.bodySmall
+                                ?.copyWith(color: Colors.grey),
                           ),
                           Text(
                             '${contract.amount.toStringAsFixed(2)} ${contract.currency}',
@@ -85,14 +98,17 @@ class ContractDetailPage extends StatelessWidget {
             // ── Contract Info ──
             _SectionHeader(
               icon: Icons.info_outline,
-              title: resources?.translate('contract.detail.info') ?? 'Contract Information',
+              title: resources?.translate('contract.detail.info') ??
+                  'Contract Information',
             ),
             const SizedBox(height: 8),
             _DetailRow(
               label: resources?.translate('contract.type') ?? 'Type',
               value: contract.type == 'deferred'
-                  ? (resources?.translate('contract.type.deferred') ?? 'Deferred')
-                  : (resources?.translate('contract.type.immediate') ?? 'Immediate'),
+                  ? (resources?.translate('contract.type.deferred') ??
+                      'Deferred')
+                  : (resources?.translate('contract.type.immediate') ??
+                      'Immediate'),
             ),
             if (contract.purpose != null && contract.purpose!.isNotEmpty)
               _DetailRow(
@@ -101,19 +117,20 @@ class ContractDetailPage extends StatelessWidget {
               ),
             _DetailRow(
               label: resources?.translate('contract.createdDate') ?? 'Created',
-              value: _formatDate(contract.createdDate),
+              value: CommonHelper.formatDate(contract.createdDate),
             ),
             if (contract.dueDate != null)
               _DetailRow(
                 label: resources?.translate('contract.dueDate') ?? 'Due Date',
-                value: _formatDate(contract.dueDate!),
+                value: CommonHelper.formatDate(contract.dueDate!),
               ),
             const Divider(height: 32),
 
             // ── Parties ──
             _SectionHeader(
               icon: Icons.people_outline,
-              title: resources?.translate('contract.detail.parties') ?? 'Parties',
+              title:
+                  resources?.translate('contract.detail.parties') ?? 'Parties',
             ),
             const SizedBox(height: 8),
             _DetailRow(
@@ -124,7 +141,8 @@ class ContractDetailPage extends StatelessWidget {
               label: resources?.translate('contract.borrower') ?? 'Borrower',
               value: contract.borrowerName,
             ),
-            if (contract.guardianName != null && contract.guardianName!.isNotEmpty)
+            if (contract.guardianName != null &&
+                contract.guardianName!.isNotEmpty)
               _DetailRow(
                 label: resources?.translate('contract.guardian') ?? 'Guardian',
                 value: contract.guardianName!,
@@ -171,7 +189,8 @@ class ContractDetailPage extends StatelessWidget {
         color = Colors.grey;
     }
 
-    final label = resources?.translate('contract.status.${contract.status}') ?? contract.status;
+    final label = resources?.translate('contract.status.${contract.status}') ??
+        contract.status;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -181,47 +200,70 @@ class ContractDetailPage extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13),
+        style:
+            TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13),
       ),
     );
   }
 
-  void _confirmDelete(BuildContext context, Resources? resources) {
-    showDialog(
+  Future<void> _confirmDelete(
+      BuildContext context, Resources? resources) async {
+    var deleteContactsChoice = false;
+    final deleteContacts = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(resources?.translate('contract.delete.title') ?? 'Delete Contract'),
-        content: Text(
-          resources?.translate('contract.delete.confirm') ??
-              'Are you sure you want to delete this contract? This action cannot be undone.',
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(resources?.translate('contract.delete.title') ??
+              'Delete Contract'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(resources?.translate('contract.delete.confirm') ??
+                  'Are you sure you want to delete this contract? This action cannot be undone.'),
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: deleteContactsChoice,
+                onChanged: (value) => setDialogState(
+                  () => deleteContactsChoice = value ?? false,
+                ),
+                title: Text(resources?.translate('contract.delete.contacts') ??
+                    'Also delete involved contacts'),
+                subtitle: Text(resources
+                        ?.translate('contract.delete.contactsWarning') ??
+                    'This removes them from your contacts list, including where they are used by other contracts.'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(resources?.translate('contract.cancel') ?? 'Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(deleteContactsChoice),
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              child: Text(resources?.translate('contract.delete') ?? 'Delete'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(resources?.translate('contract.cancel') ?? 'Cancel'),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.of(ctx).pop(); // close dialog
-              final provider = context.read<ContractProvider>();
-              final success = await provider.deleteContract(contract.id);
-              if (success && context.mounted) {
-                CommonHelper.showSnackBar(context, 'contract.delete.success');
-                Navigator.of(context).pop(true); // pop back to list, signal refresh
-              } else if (context.mounted) {
-                CommonHelper.showSnackBar(context, 'contract.delete.error');
-              }
-            },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: Text(resources?.translate('contract.delete') ?? 'Delete'),
-          ),
-        ],
       ),
     );
-  }
-
-  static String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    if (deleteContacts == null || !context.mounted) return;
+    final provider = context.read<ContractProvider>();
+    final success = await provider.deleteContract(
+      contract.id,
+      deleteContacts: deleteContacts,
+    );
+    if (success && deleteContacts && context.mounted) {
+      await context.read<ContactsProvider>().loadContacts();
+    }
+    if (success && context.mounted) {
+      CommonHelper.showSnackBar(context, 'contract.delete.success');
+      Navigator.of(context).pop(true);
+    } else if (context.mounted) {
+      CommonHelper.showSnackBar(context, 'contract.delete.error');
+    }
   }
 }
 
@@ -288,5 +330,3 @@ class _DetailRow extends StatelessWidget {
     );
   }
 }
-
-

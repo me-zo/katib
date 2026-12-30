@@ -1,17 +1,18 @@
 import 'package:katib/app/app_theme/themes.dart';
 import 'package:katib/core/dependency_registrar/dependencies.dart';
 import 'package:katib/core/fixtures/language_codes.dart';
-import 'package:katib/core/fixtures/theme_codes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/fixtures/theme_codes.dart';
 
 class SettingsNotifier extends ChangeNotifier {
   static SharedPreferences get _preferences => sl.get<SharedPreferences>();
 
   //#region language
 
-  Future<void> setLocale(String languageCode) async {
-    await _preferences.setString(LanguageCodes.preferencesKey, languageCode);
+  void setLocale(String languageCode) {
+    _preferences.setString(LanguageCodes.preferencesKey, languageCode);
     notifyListeners();
   }
 
@@ -36,8 +37,8 @@ class SettingsNotifier extends ChangeNotifier {
 
   //#region theme
 
-  Future<void> setTheme(String theme) async {
-    await _preferences.setString(ThemeCodes.preferencesKey, theme);
+  void setTheme(String theme) {
+    _preferences.setString(ThemeCodes.preferencesKey, theme);
     notifyListeners();
   }
 

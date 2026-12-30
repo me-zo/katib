@@ -27,6 +27,36 @@ class GetContractById {
   }
 }
 
+class GetContractParties {
+  final ContractRepository _repository;
+
+  GetContractParties(this._repository);
+
+  Future<Either<Failure, List<ContractParty>>> call(int contractId) {
+    return _repository.getParties(contractId);
+  }
+}
+
+class SaveContractParty {
+  final ContractRepository _repository;
+
+  SaveContractParty(this._repository);
+
+  Future<Either<Failure, int>> call(ContractPartiesCompanion party) {
+    return _repository.saveParty(party);
+  }
+}
+
+class DeleteContractParty {
+  final ContractRepository _repository;
+
+  DeleteContractParty(this._repository);
+
+  Future<Either<Failure, int>> call(int id) {
+    return _repository.deleteParty(id);
+  }
+}
+
 // ─── Create Contract ─────────────────────────────────────────────────
 
 class CreateContract {
@@ -34,8 +64,16 @@ class CreateContract {
 
   CreateContract(this._repository);
 
-  Future<Either<Failure, int>> call(ContractsCompanion entry) {
-    return _repository.createContract(entry);
+  Future<Either<Failure, int>> call(
+    ContractsCompanion entry, {
+    int? lenderContactId,
+    int? borrowerContactId,
+  }) {
+    return _repository.createContract(
+      entry,
+      lenderContactId: lenderContactId,
+      borrowerContactId: borrowerContactId,
+    );
   }
 }
 
@@ -46,8 +84,16 @@ class UpdateContract {
 
   UpdateContract(this._repository);
 
-  Future<Either<Failure, bool>> call(Contract contract) {
-    return _repository.updateContract(contract);
+  Future<Either<Failure, bool>> call(
+    Contract contract, {
+    int? lenderContactId,
+    int? borrowerContactId,
+  }) {
+    return _repository.updateContract(
+      contract,
+      lenderContactId: lenderContactId,
+      borrowerContactId: borrowerContactId,
+    );
   }
 }
 
@@ -58,17 +104,10 @@ class DeleteContract {
 
   DeleteContract(this._repository);
 
-  Future<Either<Failure, int>> call(int id) {
-    return _repository.deleteContract(id);
-  }
-}
-
-class DeleteAllContracts {
-  final ContractRepository _repository;
-
-  DeleteAllContracts(this._repository);
-
-  Future<Either<Failure, int>> call() {
-    return _repository.deleteAllContracts();
+  Future<Either<Failure, int>> call(
+    int id, {
+    bool deleteContacts = false,
+  }) {
+    return _repository.deleteContract(id, deleteContacts: deleteContacts);
   }
 }

@@ -4,7 +4,7 @@ import 'package:katib/features/contract/data/contract_local_source.dart';
 import 'package:katib/features/contract/data/contract_repository_impl.dart';
 import 'package:katib/features/contract/domain/contract_repository.dart';
 import 'package:katib/features/contract/domain/contract_use_cases.dart';
-import 'package:katib/features/contract/presentation/manager/contract_provider.dart';
+import 'package:katib/features/contract/presentation/contract_provider.dart';
 
 void contractDependencies(GetIt sl) {
   // Data
@@ -23,6 +23,15 @@ void contractDependencies(GetIt sl) {
   sl.registerFactory<GetContractById>(
     () => GetContractById(sl<ContractRepository>()),
   );
+  sl.registerFactory<GetContractParties>(
+    () => GetContractParties(sl<ContractRepository>()),
+  );
+  sl.registerFactory<SaveContractParty>(
+    () => SaveContractParty(sl<ContractRepository>()),
+  );
+  sl.registerFactory<DeleteContractParty>(
+    () => DeleteContractParty(sl<ContractRepository>()),
+  );
   sl.registerFactory<CreateContract>(
     () => CreateContract(sl<ContractRepository>()),
   );
@@ -32,19 +41,18 @@ void contractDependencies(GetIt sl) {
   sl.registerFactory<DeleteContract>(
     () => DeleteContract(sl<ContractRepository>()),
   );
-  sl.registerFactory<DeleteAllContracts>(
-    () => DeleteAllContracts(sl<ContractRepository>()),
-  );
 
   // Presentation
   sl.registerFactory<ContractProvider>(
     () => ContractProvider(
       getContracts: sl<GetContracts>(),
       getContractById: sl<GetContractById>(),
+      getContractParties: sl<GetContractParties>(),
+      saveContractParty: sl<SaveContractParty>(),
+      deleteContractParty: sl<DeleteContractParty>(),
       createContract: sl<CreateContract>(),
       updateContract: sl<UpdateContract>(),
       deleteContract: sl<DeleteContract>(),
-      deleteAllContracts: sl<DeleteAllContracts>(),
     ),
   );
 }

@@ -596,15 +596,697 @@ class ContractsCompanion extends UpdateCompanion<Contract> {
   }
 }
 
+class $ContactsTable extends Contacts with TableInfo<$ContactsTable, Contact> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ContactsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _contactMeta =
+      const VerificationMeta('contact');
+  @override
+  late final GeneratedColumn<String> contact = GeneratedColumn<String>(
+      'contact', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [id, name, contact];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'contacts';
+  @override
+  VerificationContext validateIntegrity(Insertable<Contact> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('contact')) {
+      context.handle(_contactMeta,
+          contact.isAcceptableOrUnknown(data['contact']!, _contactMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Contact map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Contact(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      contact: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}contact']),
+    );
+  }
+
+  @override
+  $ContactsTable createAlias(String alias) {
+    return $ContactsTable(attachedDatabase, alias);
+  }
+}
+
+class Contact extends DataClass implements Insertable<Contact> {
+  final int id;
+  final String name;
+  final String? contact;
+  const Contact({required this.id, required this.name, this.contact});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || contact != null) {
+      map['contact'] = Variable<String>(contact);
+    }
+    return map;
+  }
+
+  ContactsCompanion toCompanion(bool nullToAbsent) {
+    return ContactsCompanion(
+      id: Value(id),
+      name: Value(name),
+      contact: contact == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contact),
+    );
+  }
+
+  factory Contact.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Contact(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      contact: serializer.fromJson<String?>(json['contact']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'contact': serializer.toJson<String?>(contact),
+    };
+  }
+
+  Contact copyWith(
+          {int? id,
+          String? name,
+          Value<String?> contact = const Value.absent()}) =>
+      Contact(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        contact: contact.present ? contact.value : this.contact,
+      );
+  Contact copyWithCompanion(ContactsCompanion data) {
+    return Contact(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      contact: data.contact.present ? data.contact.value : this.contact,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Contact(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('contact: $contact')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, contact);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Contact &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.contact == this.contact);
+}
+
+class ContactsCompanion extends UpdateCompanion<Contact> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String?> contact;
+  const ContactsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.contact = const Value.absent(),
+  });
+  ContactsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.contact = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<Contact> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? contact,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (contact != null) 'contact': contact,
+    });
+  }
+
+  ContactsCompanion copyWith(
+      {Value<int>? id, Value<String>? name, Value<String?>? contact}) {
+    return ContactsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      contact: contact ?? this.contact,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (contact.present) {
+      map['contact'] = Variable<String>(contact.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContactsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('contact: $contact')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ContractPartiesTable extends ContractParties
+    with TableInfo<$ContractPartiesTable, ContractParty> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ContractPartiesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _contractIdMeta =
+      const VerificationMeta('contractId');
+  @override
+  late final GeneratedColumn<int> contractId = GeneratedColumn<int>(
+      'contract_id', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES contracts (id) ON DELETE CASCADE'));
+  static const VerificationMeta _contactIdMeta =
+      const VerificationMeta('contactId');
+  @override
+  late final GeneratedColumn<int> contactId = GeneratedColumn<int>(
+      'contact_id', aliasedName, true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES contacts (id) ON DELETE SET NULL'));
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+      'role', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _contactMeta =
+      const VerificationMeta('contact');
+  @override
+  late final GeneratedColumn<String> contact = GeneratedColumn<String>(
+      'contact', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _relationshipMeta =
+      const VerificationMeta('relationship');
+  @override
+  late final GeneratedColumn<String> relationship = GeneratedColumn<String>(
+      'relationship', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _representedRoleMeta =
+      const VerificationMeta('representedRole');
+  @override
+  late final GeneratedColumn<String> representedRole = GeneratedColumn<String>(
+      'represented_role', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        contractId,
+        contactId,
+        role,
+        name,
+        contact,
+        relationship,
+        representedRole
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'contract_parties';
+  @override
+  VerificationContext validateIntegrity(Insertable<ContractParty> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('contract_id')) {
+      context.handle(
+          _contractIdMeta,
+          contractId.isAcceptableOrUnknown(
+              data['contract_id']!, _contractIdMeta));
+    } else if (isInserting) {
+      context.missing(_contractIdMeta);
+    }
+    if (data.containsKey('contact_id')) {
+      context.handle(_contactIdMeta,
+          contactId.isAcceptableOrUnknown(data['contact_id']!, _contactIdMeta));
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+          _roleMeta, role.isAcceptableOrUnknown(data['role']!, _roleMeta));
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('contact')) {
+      context.handle(_contactMeta,
+          contact.isAcceptableOrUnknown(data['contact']!, _contactMeta));
+    }
+    if (data.containsKey('relationship')) {
+      context.handle(
+          _relationshipMeta,
+          relationship.isAcceptableOrUnknown(
+              data['relationship']!, _relationshipMeta));
+    }
+    if (data.containsKey('represented_role')) {
+      context.handle(
+          _representedRoleMeta,
+          representedRole.isAcceptableOrUnknown(
+              data['represented_role']!, _representedRoleMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ContractParty map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ContractParty(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      contractId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}contract_id'])!,
+      contactId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}contact_id']),
+      role: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}role'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      contact: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}contact']),
+      relationship: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}relationship']),
+      representedRole: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}represented_role']),
+    );
+  }
+
+  @override
+  $ContractPartiesTable createAlias(String alias) {
+    return $ContractPartiesTable(attachedDatabase, alias);
+  }
+}
+
+class ContractParty extends DataClass implements Insertable<ContractParty> {
+  final int id;
+  final int contractId;
+  final int? contactId;
+  final String role;
+  final String name;
+  final String? contact;
+  final String? relationship;
+  final String? representedRole;
+  const ContractParty(
+      {required this.id,
+      required this.contractId,
+      this.contactId,
+      required this.role,
+      required this.name,
+      this.contact,
+      this.relationship,
+      this.representedRole});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['contract_id'] = Variable<int>(contractId);
+    if (!nullToAbsent || contactId != null) {
+      map['contact_id'] = Variable<int>(contactId);
+    }
+    map['role'] = Variable<String>(role);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || contact != null) {
+      map['contact'] = Variable<String>(contact);
+    }
+    if (!nullToAbsent || relationship != null) {
+      map['relationship'] = Variable<String>(relationship);
+    }
+    if (!nullToAbsent || representedRole != null) {
+      map['represented_role'] = Variable<String>(representedRole);
+    }
+    return map;
+  }
+
+  ContractPartiesCompanion toCompanion(bool nullToAbsent) {
+    return ContractPartiesCompanion(
+      id: Value(id),
+      contractId: Value(contractId),
+      contactId: contactId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contactId),
+      role: Value(role),
+      name: Value(name),
+      contact: contact == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contact),
+      relationship: relationship == null && nullToAbsent
+          ? const Value.absent()
+          : Value(relationship),
+      representedRole: representedRole == null && nullToAbsent
+          ? const Value.absent()
+          : Value(representedRole),
+    );
+  }
+
+  factory ContractParty.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ContractParty(
+      id: serializer.fromJson<int>(json['id']),
+      contractId: serializer.fromJson<int>(json['contractId']),
+      contactId: serializer.fromJson<int?>(json['contactId']),
+      role: serializer.fromJson<String>(json['role']),
+      name: serializer.fromJson<String>(json['name']),
+      contact: serializer.fromJson<String?>(json['contact']),
+      relationship: serializer.fromJson<String?>(json['relationship']),
+      representedRole: serializer.fromJson<String?>(json['representedRole']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'contractId': serializer.toJson<int>(contractId),
+      'contactId': serializer.toJson<int?>(contactId),
+      'role': serializer.toJson<String>(role),
+      'name': serializer.toJson<String>(name),
+      'contact': serializer.toJson<String?>(contact),
+      'relationship': serializer.toJson<String?>(relationship),
+      'representedRole': serializer.toJson<String?>(representedRole),
+    };
+  }
+
+  ContractParty copyWith(
+          {int? id,
+          int? contractId,
+          Value<int?> contactId = const Value.absent(),
+          String? role,
+          String? name,
+          Value<String?> contact = const Value.absent(),
+          Value<String?> relationship = const Value.absent(),
+          Value<String?> representedRole = const Value.absent()}) =>
+      ContractParty(
+        id: id ?? this.id,
+        contractId: contractId ?? this.contractId,
+        contactId: contactId.present ? contactId.value : this.contactId,
+        role: role ?? this.role,
+        name: name ?? this.name,
+        contact: contact.present ? contact.value : this.contact,
+        relationship:
+            relationship.present ? relationship.value : this.relationship,
+        representedRole: representedRole.present
+            ? representedRole.value
+            : this.representedRole,
+      );
+  ContractParty copyWithCompanion(ContractPartiesCompanion data) {
+    return ContractParty(
+      id: data.id.present ? data.id.value : this.id,
+      contractId:
+          data.contractId.present ? data.contractId.value : this.contractId,
+      contactId: data.contactId.present ? data.contactId.value : this.contactId,
+      role: data.role.present ? data.role.value : this.role,
+      name: data.name.present ? data.name.value : this.name,
+      contact: data.contact.present ? data.contact.value : this.contact,
+      relationship: data.relationship.present
+          ? data.relationship.value
+          : this.relationship,
+      representedRole: data.representedRole.present
+          ? data.representedRole.value
+          : this.representedRole,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContractParty(')
+          ..write('id: $id, ')
+          ..write('contractId: $contractId, ')
+          ..write('contactId: $contactId, ')
+          ..write('role: $role, ')
+          ..write('name: $name, ')
+          ..write('contact: $contact, ')
+          ..write('relationship: $relationship, ')
+          ..write('representedRole: $representedRole')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, contractId, contactId, role, name,
+      contact, relationship, representedRole);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ContractParty &&
+          other.id == this.id &&
+          other.contractId == this.contractId &&
+          other.contactId == this.contactId &&
+          other.role == this.role &&
+          other.name == this.name &&
+          other.contact == this.contact &&
+          other.relationship == this.relationship &&
+          other.representedRole == this.representedRole);
+}
+
+class ContractPartiesCompanion extends UpdateCompanion<ContractParty> {
+  final Value<int> id;
+  final Value<int> contractId;
+  final Value<int?> contactId;
+  final Value<String> role;
+  final Value<String> name;
+  final Value<String?> contact;
+  final Value<String?> relationship;
+  final Value<String?> representedRole;
+  const ContractPartiesCompanion({
+    this.id = const Value.absent(),
+    this.contractId = const Value.absent(),
+    this.contactId = const Value.absent(),
+    this.role = const Value.absent(),
+    this.name = const Value.absent(),
+    this.contact = const Value.absent(),
+    this.relationship = const Value.absent(),
+    this.representedRole = const Value.absent(),
+  });
+  ContractPartiesCompanion.insert({
+    this.id = const Value.absent(),
+    required int contractId,
+    this.contactId = const Value.absent(),
+    required String role,
+    required String name,
+    this.contact = const Value.absent(),
+    this.relationship = const Value.absent(),
+    this.representedRole = const Value.absent(),
+  })  : contractId = Value(contractId),
+        role = Value(role),
+        name = Value(name);
+  static Insertable<ContractParty> custom({
+    Expression<int>? id,
+    Expression<int>? contractId,
+    Expression<int>? contactId,
+    Expression<String>? role,
+    Expression<String>? name,
+    Expression<String>? contact,
+    Expression<String>? relationship,
+    Expression<String>? representedRole,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (contractId != null) 'contract_id': contractId,
+      if (contactId != null) 'contact_id': contactId,
+      if (role != null) 'role': role,
+      if (name != null) 'name': name,
+      if (contact != null) 'contact': contact,
+      if (relationship != null) 'relationship': relationship,
+      if (representedRole != null) 'represented_role': representedRole,
+    });
+  }
+
+  ContractPartiesCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? contractId,
+      Value<int?>? contactId,
+      Value<String>? role,
+      Value<String>? name,
+      Value<String?>? contact,
+      Value<String?>? relationship,
+      Value<String?>? representedRole}) {
+    return ContractPartiesCompanion(
+      id: id ?? this.id,
+      contractId: contractId ?? this.contractId,
+      contactId: contactId ?? this.contactId,
+      role: role ?? this.role,
+      name: name ?? this.name,
+      contact: contact ?? this.contact,
+      relationship: relationship ?? this.relationship,
+      representedRole: representedRole ?? this.representedRole,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (contractId.present) {
+      map['contract_id'] = Variable<int>(contractId.value);
+    }
+    if (contactId.present) {
+      map['contact_id'] = Variable<int>(contactId.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (contact.present) {
+      map['contact'] = Variable<String>(contact.value);
+    }
+    if (relationship.present) {
+      map['relationship'] = Variable<String>(relationship.value);
+    }
+    if (representedRole.present) {
+      map['represented_role'] = Variable<String>(representedRole.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContractPartiesCompanion(')
+          ..write('id: $id, ')
+          ..write('contractId: $contractId, ')
+          ..write('contactId: $contactId, ')
+          ..write('role: $role, ')
+          ..write('name: $name, ')
+          ..write('contact: $contact, ')
+          ..write('relationship: $relationship, ')
+          ..write('representedRole: $representedRole')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ContractsTable contracts = $ContractsTable(this);
+  late final $ContactsTable contacts = $ContactsTable(this);
+  late final $ContractPartiesTable contractParties =
+      $ContractPartiesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [contracts];
+  List<DatabaseSchemaEntity> get allSchemaEntities =>
+      [contracts, contacts, contractParties];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
+        [
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('contracts',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('contract_parties', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('contacts',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('contract_parties', kind: UpdateKind.update),
+            ],
+          ),
+        ],
+      );
 }
 
 typedef $$ContractsTableCreateCompanionBuilder = ContractsCompanion Function({
@@ -635,6 +1317,27 @@ typedef $$ContractsTableUpdateCompanionBuilder = ContractsCompanion Function({
   Value<String?> guardianName,
   Value<String?> notes,
 });
+
+final class $$ContractsTableReferences
+    extends BaseReferences<_$AppDatabase, $ContractsTable, Contract> {
+  $$ContractsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ContractPartiesTable, List<ContractParty>>
+      _contractPartiesRefsTable(_$AppDatabase db) =>
+          MultiTypedResultKey.fromTable(db.contractParties,
+              aliasName: 'contracts__id__contract_parties__contract_id');
+
+  $$ContractPartiesTableProcessedTableManager get contractPartiesRefs {
+    final manager =
+        $$ContractPartiesTableTableManager($_db, $_db.contractParties)
+            .filter((f) => f.contractId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_contractPartiesRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
 
 class $$ContractsTableFilterComposer
     extends Composer<_$AppDatabase, $ContractsTable> {
@@ -680,6 +1383,27 @@ class $$ContractsTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
       column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> contractPartiesRefs(
+      Expression<bool> Function($$ContractPartiesTableFilterComposer f) f) {
+    final $$ContractPartiesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.contractParties,
+        getReferencedColumn: (t) => t.contractId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ContractPartiesTableFilterComposer(
+              $db: $db,
+              $table: $db.contractParties,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$ContractsTableOrderingComposer
@@ -774,6 +1498,27 @@ class $$ContractsTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  Expression<T> contractPartiesRefs<T extends Object>(
+      Expression<T> Function($$ContractPartiesTableAnnotationComposer a) f) {
+    final $$ContractPartiesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.contractParties,
+        getReferencedColumn: (t) => t.contractId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ContractPartiesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.contractParties,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$ContractsTableTableManager extends RootTableManager<
@@ -785,9 +1530,9 @@ class $$ContractsTableTableManager extends RootTableManager<
     $$ContractsTableAnnotationComposer,
     $$ContractsTableCreateCompanionBuilder,
     $$ContractsTableUpdateCompanionBuilder,
-    (Contract, BaseReferences<_$AppDatabase, $ContractsTable, Contract>),
+    (Contract, $$ContractsTableReferences),
     Contract,
-    PrefetchHooks Function()> {
+    PrefetchHooks Function({bool contractPartiesRefs})> {
   $$ContractsTableTableManager(_$AppDatabase db, $ContractsTable table)
       : super(TableManagerState(
           db: db,
@@ -855,9 +1600,39 @@ class $$ContractsTableTableManager extends RootTableManager<
             notes: notes,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$ContractsTable, Contract>(table),
+                    $$ContractsTableReferences(db, table, e)
+                  ))
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({contractPartiesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (contractPartiesRefs) db.contractParties
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (contractPartiesRefs)
+                    await $_getPrefetchedDataByColumns<
+                            Contract,
+                            $ContractsTable,
+                            ContractParty,
+                            $ContractPartiesTable>(
+                        currentTable: table,
+                        referencedTable: $$ContractsTableReferences
+                            ._contractPartiesRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ContractsTableReferences(db, table, p0)
+                                .contractPartiesRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'contract_id',
+                        typedResults: items)
+                ];
+              },
+            );
+          },
         ));
 }
 
@@ -870,13 +1645,630 @@ typedef $$ContractsTableProcessedTableManager = ProcessedTableManager<
     $$ContractsTableAnnotationComposer,
     $$ContractsTableCreateCompanionBuilder,
     $$ContractsTableUpdateCompanionBuilder,
-    (Contract, BaseReferences<_$AppDatabase, $ContractsTable, Contract>),
+    (Contract, $$ContractsTableReferences),
     Contract,
-    PrefetchHooks Function()>;
+    PrefetchHooks Function({bool contractPartiesRefs})>;
+typedef $$ContactsTableCreateCompanionBuilder = ContactsCompanion Function({
+  Value<int> id,
+  required String name,
+  Value<String?> contact,
+});
+typedef $$ContactsTableUpdateCompanionBuilder = ContactsCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<String?> contact,
+});
+
+final class $$ContactsTableReferences
+    extends BaseReferences<_$AppDatabase, $ContactsTable, Contact> {
+  $$ContactsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ContractPartiesTable, List<ContractParty>>
+      _contractPartiesRefsTable(_$AppDatabase db) =>
+          MultiTypedResultKey.fromTable(db.contractParties,
+              aliasName: 'contacts__id__contract_parties__contact_id');
+
+  $$ContractPartiesTableProcessedTableManager get contractPartiesRefs {
+    final manager =
+        $$ContractPartiesTableTableManager($_db, $_db.contractParties)
+            .filter((f) => f.contactId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_contractPartiesRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$ContactsTableFilterComposer
+    extends Composer<_$AppDatabase, $ContactsTable> {
+  $$ContactsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contact => $composableBuilder(
+      column: $table.contact, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> contractPartiesRefs(
+      Expression<bool> Function($$ContractPartiesTableFilterComposer f) f) {
+    final $$ContractPartiesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.contractParties,
+        getReferencedColumn: (t) => t.contactId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ContractPartiesTableFilterComposer(
+              $db: $db,
+              $table: $db.contractParties,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$ContactsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ContactsTable> {
+  $$ContactsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contact => $composableBuilder(
+      column: $table.contact, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ContactsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ContactsTable> {
+  $$ContactsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get contact =>
+      $composableBuilder(column: $table.contact, builder: (column) => column);
+
+  Expression<T> contractPartiesRefs<T extends Object>(
+      Expression<T> Function($$ContractPartiesTableAnnotationComposer a) f) {
+    final $$ContractPartiesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.contractParties,
+        getReferencedColumn: (t) => t.contactId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ContractPartiesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.contractParties,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$ContactsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ContactsTable,
+    Contact,
+    $$ContactsTableFilterComposer,
+    $$ContactsTableOrderingComposer,
+    $$ContactsTableAnnotationComposer,
+    $$ContactsTableCreateCompanionBuilder,
+    $$ContactsTableUpdateCompanionBuilder,
+    (Contact, $$ContactsTableReferences),
+    Contact,
+    PrefetchHooks Function({bool contractPartiesRefs})> {
+  $$ContactsTableTableManager(_$AppDatabase db, $ContactsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ContactsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ContactsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ContactsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String?> contact = const Value.absent(),
+          }) =>
+              ContactsCompanion(
+            id: id,
+            name: name,
+            contact: contact,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String name,
+            Value<String?> contact = const Value.absent(),
+          }) =>
+              ContactsCompanion.insert(
+            id: id,
+            name: name,
+            contact: contact,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$ContactsTable, Contact>(table),
+                    $$ContactsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({contractPartiesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (contractPartiesRefs) db.contractParties
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (contractPartiesRefs)
+                    await $_getPrefetchedDataByColumns<Contact, $ContactsTable,
+                            ContractParty, $ContractPartiesTable>(
+                        currentTable: table,
+                        referencedTable: $$ContactsTableReferences
+                            ._contractPartiesRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ContactsTableReferences(db, table, p0)
+                                .contractPartiesRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'contact_id',
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ContactsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ContactsTable,
+    Contact,
+    $$ContactsTableFilterComposer,
+    $$ContactsTableOrderingComposer,
+    $$ContactsTableAnnotationComposer,
+    $$ContactsTableCreateCompanionBuilder,
+    $$ContactsTableUpdateCompanionBuilder,
+    (Contact, $$ContactsTableReferences),
+    Contact,
+    PrefetchHooks Function({bool contractPartiesRefs})>;
+typedef $$ContractPartiesTableCreateCompanionBuilder = ContractPartiesCompanion
+    Function({
+  Value<int> id,
+  required int contractId,
+  Value<int?> contactId,
+  required String role,
+  required String name,
+  Value<String?> contact,
+  Value<String?> relationship,
+  Value<String?> representedRole,
+});
+typedef $$ContractPartiesTableUpdateCompanionBuilder = ContractPartiesCompanion
+    Function({
+  Value<int> id,
+  Value<int> contractId,
+  Value<int?> contactId,
+  Value<String> role,
+  Value<String> name,
+  Value<String?> contact,
+  Value<String?> relationship,
+  Value<String?> representedRole,
+});
+
+final class $$ContractPartiesTableReferences extends BaseReferences<
+    _$AppDatabase, $ContractPartiesTable, ContractParty> {
+  $$ContractPartiesTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $ContractsTable _contractIdTable(_$AppDatabase db) =>
+      db.contracts.createAlias('contract_parties__contract_id__contracts__id');
+
+  $$ContractsTableProcessedTableManager get contractId {
+    final $_column = $_itemColumn<int>('contract_id')!;
+
+    final manager = $$ContractsTableTableManager($_db, $_db.contracts)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_contractIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $ContactsTable _contactIdTable(_$AppDatabase db) =>
+      db.contacts.createAlias('contract_parties__contact_id__contacts__id');
+
+  $$ContactsTableProcessedTableManager? get contactId {
+    final $_column = $_itemColumn<int>('contact_id');
+    if ($_column == null) return null;
+    final manager = $$ContactsTableTableManager($_db, $_db.contacts)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_contactIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ContractPartiesTableFilterComposer
+    extends Composer<_$AppDatabase, $ContractPartiesTable> {
+  $$ContractPartiesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get role => $composableBuilder(
+      column: $table.role, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contact => $composableBuilder(
+      column: $table.contact, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get relationship => $composableBuilder(
+      column: $table.relationship, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get representedRole => $composableBuilder(
+      column: $table.representedRole,
+      builder: (column) => ColumnFilters(column));
+
+  $$ContractsTableFilterComposer get contractId {
+    final $$ContractsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.contractId,
+        referencedTable: $db.contracts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ContractsTableFilterComposer(
+              $db: $db,
+              $table: $db.contracts,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$ContactsTableFilterComposer get contactId {
+    final $$ContactsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.contactId,
+        referencedTable: $db.contacts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ContactsTableFilterComposer(
+              $db: $db,
+              $table: $db.contacts,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ContractPartiesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ContractPartiesTable> {
+  $$ContractPartiesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get role => $composableBuilder(
+      column: $table.role, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contact => $composableBuilder(
+      column: $table.contact, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get relationship => $composableBuilder(
+      column: $table.relationship,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get representedRole => $composableBuilder(
+      column: $table.representedRole,
+      builder: (column) => ColumnOrderings(column));
+
+  $$ContractsTableOrderingComposer get contractId {
+    final $$ContractsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.contractId,
+        referencedTable: $db.contracts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ContractsTableOrderingComposer(
+              $db: $db,
+              $table: $db.contracts,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$ContactsTableOrderingComposer get contactId {
+    final $$ContactsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.contactId,
+        referencedTable: $db.contacts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ContactsTableOrderingComposer(
+              $db: $db,
+              $table: $db.contacts,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ContractPartiesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ContractPartiesTable> {
+  $$ContractPartiesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get contact =>
+      $composableBuilder(column: $table.contact, builder: (column) => column);
+
+  GeneratedColumn<String> get relationship => $composableBuilder(
+      column: $table.relationship, builder: (column) => column);
+
+  GeneratedColumn<String> get representedRole => $composableBuilder(
+      column: $table.representedRole, builder: (column) => column);
+
+  $$ContractsTableAnnotationComposer get contractId {
+    final $$ContractsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.contractId,
+        referencedTable: $db.contracts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ContractsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.contracts,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$ContactsTableAnnotationComposer get contactId {
+    final $$ContactsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.contactId,
+        referencedTable: $db.contacts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ContactsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.contacts,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ContractPartiesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ContractPartiesTable,
+    ContractParty,
+    $$ContractPartiesTableFilterComposer,
+    $$ContractPartiesTableOrderingComposer,
+    $$ContractPartiesTableAnnotationComposer,
+    $$ContractPartiesTableCreateCompanionBuilder,
+    $$ContractPartiesTableUpdateCompanionBuilder,
+    (ContractParty, $$ContractPartiesTableReferences),
+    ContractParty,
+    PrefetchHooks Function({bool contractId, bool contactId})> {
+  $$ContractPartiesTableTableManager(
+      _$AppDatabase db, $ContractPartiesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ContractPartiesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ContractPartiesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ContractPartiesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> contractId = const Value.absent(),
+            Value<int?> contactId = const Value.absent(),
+            Value<String> role = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String?> contact = const Value.absent(),
+            Value<String?> relationship = const Value.absent(),
+            Value<String?> representedRole = const Value.absent(),
+          }) =>
+              ContractPartiesCompanion(
+            id: id,
+            contractId: contractId,
+            contactId: contactId,
+            role: role,
+            name: name,
+            contact: contact,
+            relationship: relationship,
+            representedRole: representedRole,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int contractId,
+            Value<int?> contactId = const Value.absent(),
+            required String role,
+            required String name,
+            Value<String?> contact = const Value.absent(),
+            Value<String?> relationship = const Value.absent(),
+            Value<String?> representedRole = const Value.absent(),
+          }) =>
+              ContractPartiesCompanion.insert(
+            id: id,
+            contractId: contractId,
+            contactId: contactId,
+            role: role,
+            name: name,
+            contact: contact,
+            relationship: relationship,
+            representedRole: representedRole,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$ContractPartiesTable, ContractParty>(table),
+                    $$ContractPartiesTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({contractId = false, contactId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (contractId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.contractId,
+                    referencedTable:
+                        $$ContractPartiesTableReferences._contractIdTable(db),
+                    referencedColumn: $$ContractPartiesTableReferences
+                        ._contractIdTable(db)
+                        .id,
+                  ) as T;
+                }
+                if (contactId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.contactId,
+                    referencedTable:
+                        $$ContractPartiesTableReferences._contactIdTable(db),
+                    referencedColumn:
+                        $$ContractPartiesTableReferences._contactIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ContractPartiesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ContractPartiesTable,
+    ContractParty,
+    $$ContractPartiesTableFilterComposer,
+    $$ContractPartiesTableOrderingComposer,
+    $$ContractPartiesTableAnnotationComposer,
+    $$ContractPartiesTableCreateCompanionBuilder,
+    $$ContractPartiesTableUpdateCompanionBuilder,
+    (ContractParty, $$ContractPartiesTableReferences),
+    ContractParty,
+    PrefetchHooks Function({bool contractId, bool contactId})>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$ContractsTableTableManager get contracts =>
       $$ContractsTableTableManager(_db, _db.contracts);
+  $$ContactsTableTableManager get contacts =>
+      $$ContactsTableTableManager(_db, _db.contacts);
+  $$ContractPartiesTableTableManager get contractParties =>
+      $$ContractPartiesTableTableManager(_db, _db.contractParties);
 }

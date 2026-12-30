@@ -1,7 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:katib/core/exports.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/localization/resources.dart';
 
 class CommonHelper {
+  static String formatDate(DateTime date) {
+    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  }
+
   static void showSnackBar(BuildContext context, String messageKey) {
     final resources = Resources.of(context);
     ScaffoldMessenger.of(context).showSnackBar(

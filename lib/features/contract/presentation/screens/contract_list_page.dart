@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:katib/core/exports.dart';
+import 'package:katib/core/helpers/common_helper.dart';
 import 'package:katib/data/database/app_database.dart';
-import 'package:katib/features/contract/presentation/manager/contract_provider.dart';
+import 'package:katib/features/contract/presentation/contract_provider.dart';
 import 'package:katib/features/contract/presentation/screens/contract_detail_page.dart';
 import 'package:katib/features/contract/presentation/screens/contract_form_page.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
+import '../../../../app/localization/resources.dart';
 
 class ContractListPage extends StatefulWidget {
   static const String routeName = '/contracts';
@@ -54,7 +56,8 @@ class _ContractListPageState extends State<ContractListPage> {
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () => provider.loadContracts(),
-                    child: Text(resources?.translate('contract.retry') ?? 'Retry'),
+                    child:
+                        Text(resources?.translate('contract.retry') ?? 'Retry'),
                   ),
                 ],
               ),
@@ -75,8 +78,7 @@ class _ContractListPageState extends State<ContractListPage> {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      resources?.translate('home.empty') ??
-                          'No contracts yet',
+                      resources?.translate('home.empty') ?? 'No contracts yet',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: Colors.grey,
                           ),
@@ -178,7 +180,8 @@ class _ContractCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   contract.purpose!,
-                  style: textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+                  style:
+                      textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -215,12 +218,14 @@ class _ContractCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Icon(Icons.calendar_today, size: 14, color: Colors.grey[600]),
+                    Icon(Icons.calendar_today,
+                        size: 14, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
                       '${resources?.translate('contract.dueDate') ?? 'Due'}: '
-                      '${_formatDate(contract.dueDate!)}',
-                      style: textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+                      '${CommonHelper.formatDate(contract.dueDate!)}',
+                      style: textTheme.bodySmall
+                          ?.copyWith(color: Colors.grey[600]),
                     ),
                   ],
                 ),
@@ -230,10 +235,6 @@ class _ContractCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 }
 
@@ -308,12 +309,9 @@ class _StatusChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
+        style:
+            TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
       ),
     );
   }
 }
-
-
-
-

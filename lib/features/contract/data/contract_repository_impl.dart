@@ -27,33 +27,71 @@ class ContractRepositoryImpl implements ContractRepository {
   }
 
   @override
-  Future<Either<Failure, int>> createContract(ContractsCompanion entry) {
+  Future<Either<Failure, List<ContractParty>>> getParties(int contractId) {
     return ErrorHandler.handleFuture(() async {
-      final id = await _localSource.insertContract(entry);
+      final parties = await _localSource.getParties(contractId);
+      return Right(parties);
+    });
+  }
+
+  @override
+  Future<Either<Failure, int>> saveParty(ContractPartiesCompanion party) {
+    return ErrorHandler.handleFuture(() async {
+      final result = await _localSource.saveParty(party);
+      return Right(result);
+    });
+  }
+
+  @override
+  Future<Either<Failure, int>> deleteParty(int id) {
+    return ErrorHandler.handleFuture(() async {
+      final result = await _localSource.deleteParty(id);
+      return Right(result);
+    });
+  }
+
+  @override
+  Future<Either<Failure, int>> createContract(
+    ContractsCompanion entry, {
+    int? lenderContactId,
+    int? borrowerContactId,
+  }) {
+    return ErrorHandler.handleFuture(() async {
+      final id = await _localSource.insertContract(
+        entry,
+        lenderContactId: lenderContactId,
+        borrowerContactId: borrowerContactId,
+      );
       return Right(id);
     });
   }
 
   @override
-  Future<Either<Failure, bool>> updateContract(Contract contract) {
+  Future<Either<Failure, bool>> updateContract(
+    Contract contract, {
+    int? lenderContactId,
+    int? borrowerContactId,
+  }) {
     return ErrorHandler.handleFuture(() async {
-      final result = await _localSource.updateContract(contract);
+      final result = await _localSource.updateContract(
+        contract,
+        lenderContactId: lenderContactId,
+        borrowerContactId: borrowerContactId,
+      );
       return Right(result);
     });
   }
 
   @override
-  Future<Either<Failure, int>> deleteContract(int id) {
+  Future<Either<Failure, int>> deleteContract(
+    int id, {
+    bool deleteContacts = false,
+  }) {
     return ErrorHandler.handleFuture(() async {
-      final result = await _localSource.deleteContract(id);
-      return Right(result);
-    });
-  }
-
-  @override
-  Future<Either<Failure, int>> deleteAllContracts() {
-    return ErrorHandler.handleFuture(() async {
-      final result = await _localSource.deleteAllContracts();
+      final result = await _localSource.deleteContract(
+        id,
+        deleteContacts: deleteContacts,
+      );
       return Right(result);
     });
   }

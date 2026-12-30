@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Resources {
   final Locale locale;
@@ -14,8 +14,8 @@ class Resources {
   }
 
   Future<bool> load() async {
-    String jsonString =
-        await rootBundle.loadString('lib/app/localization/resources/${locale.languageCode}.json');
+    String jsonString = await rootBundle.loadString(
+        'lib/app/localization/resources/${locale.languageCode}.json');
     Map<String, dynamic> jsonMap = json.decode(jsonString);
 
     _localizedStrings = jsonMap.map((key, value) {
