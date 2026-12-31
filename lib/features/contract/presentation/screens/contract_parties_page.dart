@@ -22,8 +22,10 @@ class _ContractPartiesPageState extends State<ContractPartiesPage> {
   @override
   void initState() {
     super.initState();
-    context.read<ContractProvider>().loadParties(widget.contractId);
-    context.read<ContactsProvider>().loadContacts();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ContractProvider>().loadParties(widget.contractId);
+      context.read<ContactsProvider>().loadContacts();
+    });
   }
 
   @override
@@ -57,8 +59,9 @@ class _ContractPartiesPageState extends State<ContractPartiesPage> {
                   const SizedBox(height: 12),
                   TextButton(
                     onPressed: () => provider.loadParties(widget.contractId),
-                    child:
-                        Text(resources?.translate('contract.retry') ?? 'Retry'),
+                    child: Text(
+                      resources?.translate('contract.retry') ?? 'Retry',
+                    ),
                   ),
                 ],
               ),
@@ -83,12 +86,11 @@ class _ContractPartiesPageState extends State<ContractPartiesPage> {
               return Card(
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
-                  leading: CircleAvatar(
-                    child: Icon(_roleIcon(party.role)),
-                  ),
+                  leading: CircleAvatar(child: Icon(_roleIcon(party.role))),
                   title: Text(party.name),
                   subtitle: Text(_subtitle(party, resources)),
-                  isThreeLine: party.contact != null ||
+                  isThreeLine:
+                      party.contact != null ||
                       party.relationship != null ||
                       party.representedRole != null,
                   trailing: isEditable
@@ -144,11 +146,11 @@ class _ContractPartiesPageState extends State<ContractPartiesPage> {
   }
 
   IconData _roleIcon(String role) => switch (role) {
-        'witness' => Icons.visibility_outlined,
-        'guardian' => Icons.shield_outlined,
-        'lender' => Icons.person_outline,
-        _ => Icons.person,
-      };
+    'witness' => Icons.visibility_outlined,
+    'guardian' => Icons.shield_outlined,
+    'lender' => Icons.person_outline,
+    _ => Icons.person,
+  };
 
   Future<void> _editParty(
     BuildContext context,
@@ -157,10 +159,13 @@ class _ContractPartiesPageState extends State<ContractPartiesPage> {
   ]) async {
     final existingRoles = provider.parties.map((item) => item.role).toSet();
     final availableRoles = ['witness', 'guardian', 'lender', 'borrower']
-        .where((role) =>
-            party?.role == role ||
-            role == 'witness' ||
-            !existingRoles.contains(role))
+        .where(
+          (role) =>
+              party?.role == role ||
+              role == 'witness' ||
+              role == 'guardian' ||
+              !existingRoles.contains(role),
+        )
         .toList();
     final draft = await showDialog<_PartyDraft>(
       context: context,
@@ -294,8 +299,9 @@ class _PartyDialogState extends State<_PartyDialog> {
     final party = widget.party;
     _nameController = TextEditingController(text: party?.name ?? '');
     _contactController = TextEditingController(text: party?.contact ?? '');
-    _relationshipController =
-        TextEditingController(text: party?.relationship ?? '');
+    _relationshipController = TextEditingController(
+      text: party?.relationship ?? '',
+    );
     _role = party?.role ?? widget.availableRoles.first;
     _representedRole = party?.representedRole ?? 'borrower';
     _contactId = party?.contactId;
@@ -340,10 +346,7 @@ class _PartyDialogState extends State<_PartyDialog> {
                     .map(
                       (role) => DropdownMenuItem(
                         value: role,
-                        child: Text(label(
-                          'contract.party.role.$role',
-                          role,
-                        )),
+                        child: Text(label('contract.party.role.$role', role)),
                       ),
                     )
                     .toList(),
@@ -385,7 +388,9 @@ class _PartyDialogState extends State<_PartyDialog> {
                 controller: _relationshipController,
                 decoration: InputDecoration(
                   labelText: label(
-                      'contract.party.relationship', 'Relationship / notes'),
+                    'contract.party.relationship',
+                    'Relationship / notes',
+                  ),
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -401,9 +406,7 @@ class _PartyDialogState extends State<_PartyDialog> {
                       .map(
                         (role) => DropdownMenuItem(
                           value: role,
-                          child: Text(
-                            label('contract.party.role.$role', role),
-                          ),
+                          child: Text(label('contract.party.role.$role', role)),
                         ),
                       )
                       .toList(),

@@ -1,4 +1,4 @@
-# كاتِب (Katib) — The Scribe ✍️
+﻿# كاتِب (Katib) — The Scribe ✍️
 
 > *"O believers! When you contract a loan for a fixed period of time, commit it to writing."*
 > — Quran, Surah Al-Baqarah (2:282)
@@ -63,7 +63,7 @@ lib/
     │       ├── home_provider.dart      # Provider lives at presentation root
     │       └── screens/
     │           ├── splash.dart         # Splash screen
-    │           └── home_page.dart      # Dashboard placeholder and navigation drawer
+    │           └── home_page.dart      # Dashboard (stats + feature cards) and navigation drawer
     ├── contract/
     │   ├── data/                       # Local source and repository implementation
     │   ├── domain/                     # Repository contracts and use cases
@@ -85,6 +85,14 @@ lib/
     │       │   └── contacts_page.dart      # Contacts directory, picker, and phone import
     │       └── widgets/
     │           └── contact_autocomplete_field.dart # Shared saved-contact suggestions
+    ├── payments/
+    │   ├── data/                       # Payment persistence and repository implementation
+    │   ├── domain/                     # Payment repository contract and use cases
+    │   └── presentation/
+    │       ├── payments_provider.dart  # Payment history and contract ledger state
+    │       └── screens/
+    │           ├── payment_form_page.dart # Record payments against a contract balance
+    │           └── payments_history_page.dart # All-contract transaction history
     └── settings/
         └── presentation/
             └── settings_page.dart      # Language and theme preferences
@@ -97,6 +105,14 @@ same transaction as the submitted contract or party. The shared autocomplete
 offers saved names without requiring a selection. Deleting a contract can
 optionally remove its linked contacts from the shared directory; contract party
 snapshots remain independent when a contact is deleted separately.
+
+Payments are stored as independent ledger entries linked to a contract with a
+cascading foreign key. The agreed contract amount remains immutable as the face
+value; the paid and remaining amounts are derived from its payment ledger. A
+transaction records each payment atomically, rejects overpayment, and updates
+the contract lifecycle to active, overdue, or settled. Contract details show
+the full ledger, while the home drawer provides a history across all contracts.
+Agreement and payment dates can be backdated for historical migration.
 
 ## 🛠️ Tech Stack
 
@@ -161,10 +177,21 @@ flutter run
 - [x] Automatically save newly typed contract and party names as contacts on submit
 - [x] Optional deletion of contract-linked contacts when deleting a contract
 
-### ⬜ Phase 3 — Payments & Settlement
-- [ ] Payment recording per contract
-- [ ] Auto-settlement when debt is fully paid
-- [ ] Payment history
+### ✅ Phase 3 — Payments & Settlement
+- [x] Dedicated payments feature (data/domain/presentation) with its own provider and DI registration
+- [x] `Payments` Drift table linked to contracts by a cascading foreign key with a contract/date index (schema v4)
+- [x] Payment recording per contract in a database transaction; rejects non-positive, non-finite, and overpaying amounts
+- [x] Contract balances derived from the payment ledger (paid / remaining); contract amount stays the face value
+- [x] Auto-settlement when fully paid; status recalculated (active/overdue/settled) on payment add, delete, and contract edit
+- [x] Contract edits blocked from lowering the total below recorded payments
+- [x] Payment history per contract (contract details) and across all contracts (transaction history screen)
+- [x] Backdated agreement dates, due dates, and payment dates for migrating historical records (migration backfills agreement date)
+- [x] Contract type logic: deferred contracts require a due date; immediate contracts have none (UI and persistence)
+- [x] Guardians and witnesses added as many times as needed from the parties dialog; guardian field removed from the contract form
+- [x] Compact contract details page (summary card, then plain information, parties, notes, and payments sections)
+- [x] Notes field with three-line minimum that grows vertically
+- [x] Home dashboard with contract overview stats and feature cards; drawer ordered Contracts, Contacts, History, Settings with descriptions
+- [x] English and Arabic strings for all of the above### ⬜ Phase 4 — Polish & Export
 
 ### ⬜ Phase 4 — Polish & Export
 - [ ] PDF export of contracts

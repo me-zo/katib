@@ -31,9 +31,10 @@ class _ContractFormPageState extends State<ContractFormPage> {
   late TextEditingController _purposeController;
   late TextEditingController _lenderNameController;
   late TextEditingController _borrowerNameController;
-  late TextEditingController _guardianNameController;
   late TextEditingController _notesController;
+  late DateTime _contractDate;
   DateTime? _dueDate;
+  String? _dateError;
   int? _lenderContactId;
   int? _borrowerContactId;
   String? _selectedLenderName;
@@ -52,12 +53,12 @@ class _ContractFormPageState extends State<ContractFormPage> {
     _currencyController = TextEditingController(text: c?.currency ?? 'SAR');
     _purposeController = TextEditingController(text: c?.purpose ?? '');
     _lenderNameController = TextEditingController(text: c?.lenderName ?? '');
-    _borrowerNameController =
-        TextEditingController(text: c?.borrowerName ?? '');
-    _guardianNameController =
-        TextEditingController(text: c?.guardianName ?? '');
+    _borrowerNameController = TextEditingController(
+      text: c?.borrowerName ?? '',
+    );
     _notesController = TextEditingController(text: c?.notes ?? '');
-    _dueDate = c?.dueDate;
+    _contractDate = c?.contractDate ?? c?.createdDate ?? DateTime.now();
+    _dueDate = c?.type == 'deferred' ? c?.dueDate : null;
     Future.microtask(() {
       if (mounted) context.read<ContactsProvider>().loadContacts();
     });
@@ -74,7 +75,6 @@ class _ContractFormPageState extends State<ContractFormPage> {
     _purposeController.dispose();
     _lenderNameController.dispose();
     _borrowerNameController.dispose();
-    _guardianNameController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -84,6 +84,26 @@ class _ContractFormPageState extends State<ContractFormPage> {
   Future<void> _save() async {
     if (_partyLinksLoading || _partyLinksFailed) return;
     if (!_formKey.currentState!.validate()) return;
+    if (_type == 'deferred' && _dueDate == null) {
+      setState(
+        () => _dateError =
+            Resources.of(context)
+                ?.translate('contract.validation.dueRequired') ??
+            'A due date is required for deferred contracts',
+      );
+      return;
+    }
+    if (_dueDate != null &&
+        _dateOnly(_dueDate!).isBefore(_dateOnly(_contractDate))) {
+      setState(
+        () => _dateError =
+            Resources.of(context)
+                ?.translate('contract.validation.dueBeforeDate') ??
+            'Due date cannot be before the agreement date',
+      );
+      return;
+    }
+    setState(() => _dateError = null);
 
     final provider = context.read<ContractProvider>();
     bool success;
@@ -93,18 +113,20 @@ class _ContractFormPageState extends State<ContractFormPage> {
         type: _type,
         amount: double.parse(_amountController.text.trim()),
         currency: _currencyController.text.trim(),
-        purpose: Value(_purposeController.text.trim().isEmpty
-            ? null
-            : _purposeController.text.trim()),
+        purpose: Value(
+          _purposeController.text.trim().isEmpty
+              ? null
+              : _purposeController.text.trim(),
+        ),
         dueDate: Value(_dueDate),
+        contractDate: Value(_contractDate),
         lenderName: _lenderNameController.text.trim(),
         borrowerName: _borrowerNameController.text.trim(),
-        guardianName: Value(_guardianNameController.text.trim().isEmpty
-            ? null
-            : _guardianNameController.text.trim()),
-        notes: Value(_notesController.text.trim().isEmpty
-            ? null
-            : _notesController.text.trim()),
+        notes: Value(
+          _notesController.text.trim().isEmpty
+              ? null
+              : _notesController.text.trim(),
+        ),
       );
       success = await provider.updateContract(
         updated,
@@ -116,19 +138,21 @@ class _ContractFormPageState extends State<ContractFormPage> {
         type: _type,
         amount: double.parse(_amountController.text.trim()),
         currency: Value(_currencyController.text.trim()),
-        purpose: Value(_purposeController.text.trim().isEmpty
-            ? null
-            : _purposeController.text.trim()),
+        purpose: Value(
+          _purposeController.text.trim().isEmpty
+              ? null
+              : _purposeController.text.trim(),
+        ),
         dueDate: Value(_dueDate),
+        contractDate: Value(_contractDate),
         status: const Value('draft'),
         lenderName: _lenderNameController.text.trim(),
         borrowerName: _borrowerNameController.text.trim(),
-        guardianName: Value(_guardianNameController.text.trim().isEmpty
-            ? null
-            : _guardianNameController.text.trim()),
-        notes: Value(_notesController.text.trim().isEmpty
-            ? null
-            : _notesController.text.trim()),
+        notes: Value(
+          _notesController.text.trim().isEmpty
+              ? null
+              : _notesController.text.trim(),
+        ),
       );
       success = await provider.createContract(
         entry,
@@ -176,10 +200,8 @@ class _ContractFormPageState extends State<ContractFormPage> {
   }
 
   Future<void> _selectContact({required bool lender}) async {
-    final contact = await Navigator.of(context).pushNamed<Contact>(
-      ContactsPage.routeName,
-      arguments: true,
-    );
+    final contact = await Navigator.of(context)
+        .pushNamed<Contact>(ContactsPage.routeName, arguments: true);
     if (contact == null || !mounted) return;
 
     setState(() {
@@ -201,12 +223,34 @@ class _ContractFormPageState extends State<ContractFormPage> {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _dueDate ?? now,
-      firstDate: now,
+      initialDate: _dueDate ?? _contractDate,
+      firstDate: DateTime(1900),
       lastDate: DateTime(now.year + 50),
     );
     if (picked != null) {
-      setState(() => _dueDate = picked);
+      setState(() {
+        _dueDate = picked;
+        _dateError = null;
+      });
+    }
+  }
+
+  DateTime _dateOnly(DateTime value) =>
+      DateTime(value.year, value.month, value.day);
+
+  Future<void> _pickContractDate() async {
+    final today = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _contractDate.isAfter(today) ? today : _contractDate,
+      firstDate: DateTime(1900),
+      lastDate: today,
+    );
+    if (picked != null) {
+      setState(() {
+        _contractDate = picked;
+        _dateError = null;
+      });
     }
   }
 
@@ -221,9 +265,9 @@ class _ContractFormPageState extends State<ContractFormPage> {
         title: Text(
           _isEditing
               ? (resources?.translate('contract.form.editTitle') ??
-                  'Edit Contract')
+                    'Edit Contract')
               : (resources?.translate('contract.form.createTitle') ??
-                  'New Contract'),
+                    'New Contract'),
         ),
       ),
       body: Consumer2<ContractProvider, ContactsProvider>(
@@ -243,10 +287,10 @@ class _ContractFormPageState extends State<ContractFormPage> {
                       ],
                       if (_partyLinksFailed) ...[
                         Text(
-                          resources?.translate('contacts.link.loadError') ??
-                              'Could not load saved contact links. Retry before saving.',
+                          resources?.translate('contacts.link.loadError') ?? 'Could not load saved contact links. Retry before saving.',
                           style: TextStyle(
-                              color: Theme.of(context).colorScheme.error),
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                         TextButton(
                           onPressed: () {
@@ -288,8 +332,24 @@ class _ContractFormPageState extends State<ContractFormPage> {
                         ],
                         selected: {_type},
                         onSelectionChanged: (selected) {
-                          setState(() => _type = selected.first);
+                          setState(() {
+                            _type = selected.first;
+                            if (_type == 'immediate') _dueDate = null;
+                            _dateError = null;
+                          });
                         },
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        resources?.translate(
+                              'contract.type.$_type.description',
+                            ) ??
+                            (_type == 'immediate'
+                                ? 'Immediate transactions have no due date.'
+                                : 'Deferred transactions require a due date.'),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 20),
 
@@ -302,24 +362,34 @@ class _ContractFormPageState extends State<ContractFormPage> {
                               controller: _amountController,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
-                                      decimal: true),
+                                    decimal: true,
+                                  ),
                               decoration: InputDecoration(
                                 labelText:
                                     resources?.translate('contract.amount') ??
-                                        'Amount',
+                                    'Amount',
                                 border: const OutlineInputBorder(),
                                 prefixIcon: const Icon(Icons.attach_money),
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
                                   return resources?.translate(
-                                          'contract.validation.required') ??
+                                        'contract.validation.required',
+                                      ) ??
                                       'Required';
                                 }
-                                if (double.tryParse(value.trim()) == null) {
+                                final amount = double.tryParse(value.trim());
+                                if (amount == null || !amount.isFinite) {
                                   return resources?.translate(
-                                          'contract.validation.invalidNumber') ??
+                                        'contract.validation.invalidNumber',
+                                      ) ??
                                       'Enter a valid number';
+                                }
+                                if (amount <= 0) {
+                                  return resources?.translate(
+                                        'contract.validation.positiveAmount',
+                                      ) ??
+                                      'Amount must be greater than zero';
                                 }
                                 return null;
                               },
@@ -332,13 +402,14 @@ class _ContractFormPageState extends State<ContractFormPage> {
                               decoration: InputDecoration(
                                 labelText:
                                     resources?.translate('contract.currency') ??
-                                        'Currency',
+                                    'Currency',
                                 border: const OutlineInputBorder(),
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
                                   return resources?.translate(
-                                          'contract.validation.required') ??
+                                        'contract.validation.required',
+                                      ) ??
                                       'Required';
                                 }
                                 return null;
@@ -353,7 +424,8 @@ class _ContractFormPageState extends State<ContractFormPage> {
                       TextFormField(
                         controller: _purposeController,
                         decoration: InputDecoration(
-                          labelText: resources?.translate('contract.purpose') ??
+                          labelText:
+                              resources?.translate('contract.purpose') ??
                               'Purpose',
                           border: const OutlineInputBorder(),
                           prefixIcon: const Icon(Icons.description_outlined),
@@ -362,47 +434,67 @@ class _ContractFormPageState extends State<ContractFormPage> {
                       ),
                       const SizedBox(height: 16),
 
-                      // ─── Due Date ──
+                      // ─── Agreement Date ──
                       InkWell(
-                        onTap: _pickDueDate,
+                        onTap: _pickContractDate,
                         borderRadius: BorderRadius.circular(8),
                         child: InputDecorator(
                           decoration: InputDecoration(
                             labelText:
-                                resources?.translate('contract.dueDate') ??
-                                    'Due Date',
+                                resources?.translate('contract.createdDate') ??
+                                'Agreement Date',
                             border: const OutlineInputBorder(),
-                            prefixIcon: const Icon(Icons.calendar_today),
-                            suffixIcon: _dueDate != null
-                                ? IconButton(
-                                    icon: const Icon(Icons.clear),
-                                    onPressed: () =>
-                                        setState(() => _dueDate = null),
-                                  )
-                                : null,
+                            prefixIcon: const Icon(Icons.event),
                           ),
-                          child: Text(
-                            _dueDate != null
-                                ? CommonHelper.formatDate(_dueDate!)
-                                : (resources?.translate(
-                                        'contract.dueDate.select') ??
-                                    'Select due date (optional)'),
-                            style: TextStyle(
-                              color: _dueDate != null ? null : Colors.grey,
+                          child: Text(CommonHelper.formatDate(_contractDate)),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      if (_type == 'deferred') ...[
+                        // ─── Required due date for deferred contracts ──
+                        InkWell(
+                          onTap: _pickDueDate,
+                          borderRadius: BorderRadius.circular(8),
+                          child: InputDecorator(
+                            decoration: InputDecoration(
+                              labelText:
+                                  resources?.translate('contract.dueDate') ??
+                                  'Due Date',
+                              border: const OutlineInputBorder(),
+                              prefixIcon: const Icon(Icons.calendar_today),
+                            ),
+                            child: Text(
+                              _dueDate != null
+                                  ? CommonHelper.formatDate(_dueDate!)
+                                  : (resources?.translate(
+                                          'contract.dueDate.select',
+                                        ) ??
+                                        'Select due date'),
+                              style: TextStyle(
+                                color: _dueDate != null ? null : Colors.grey,
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
+                      if (_dateError != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          _dateError!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 24),
 
                       // ─── Section: Parties ──
                       Text(
                         resources?.translate('contract.detail.parties') ??
                             'Parties',
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 12),
 
@@ -411,12 +503,14 @@ class _ContractFormPageState extends State<ContractFormPage> {
                         controller: _lenderNameController,
                         contacts: contactsProvider.contacts,
                         decoration: InputDecoration(
-                          labelText: resources?.translate('contract.lender') ??
+                          labelText:
+                              resources?.translate('contract.lender') ??
                               'Lender Name',
                           border: const OutlineInputBorder(),
                           prefixIcon: const Icon(Icons.person_outline),
                           suffixIcon: IconButton(
-                            tooltip: resources?.translate('contacts.select') ??
+                            tooltip:
+                                resources?.translate('contacts.select') ??
                                 'Choose from contacts',
                             onPressed: () => _selectContact(lender: true),
                             icon: const Icon(Icons.contacts_outlined),
@@ -443,7 +537,8 @@ class _ContractFormPageState extends State<ContractFormPage> {
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return resources?.translate(
-                                    'contract.validation.required') ??
+                                  'contract.validation.required',
+                                ) ??
                                 'Required';
                           }
                           return null;
@@ -458,11 +553,12 @@ class _ContractFormPageState extends State<ContractFormPage> {
                         decoration: InputDecoration(
                           labelText:
                               resources?.translate('contract.borrower') ??
-                                  'Borrower Name',
+                              'Borrower Name',
                           border: const OutlineInputBorder(),
                           prefixIcon: const Icon(Icons.person),
                           suffixIcon: IconButton(
-                            tooltip: resources?.translate('contacts.select') ??
+                            tooltip:
+                                resources?.translate('contacts.select') ??
                                 'Choose from contacts',
                             onPressed: () => _selectContact(lender: false),
                             icon: const Icon(Icons.contacts_outlined),
@@ -489,25 +585,12 @@ class _ContractFormPageState extends State<ContractFormPage> {
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return resources?.translate(
-                                    'contract.validation.required') ??
+                                  'contract.validation.required',
+                                ) ??
                                 'Required';
                           }
                           return null;
                         },
-                      ),
-                      const SizedBox(height: 16),
-
-                      // ─── Guardian ──
-                      ContactAutocompleteField(
-                        controller: _guardianNameController,
-                        contacts: contactsProvider.contacts,
-                        decoration: InputDecoration(
-                          labelText:
-                              resources?.translate('contract.guardian') ??
-                                  'Guardian Name (optional)',
-                          border: const OutlineInputBorder(),
-                          prefixIcon: const Icon(Icons.shield_outlined),
-                        ),
                       ),
                       const SizedBox(height: 16),
 
@@ -520,13 +603,15 @@ class _ContractFormPageState extends State<ContractFormPage> {
                           border: const OutlineInputBorder(),
                           prefixIcon: const Icon(Icons.notes),
                         ),
-                        maxLines: 3,
+                        minLines: 3,
+                        maxLines: null,
                       ),
                       const SizedBox(height: 32),
 
                       // ─── Submit ──
                       FilledButton.icon(
-                        onPressed: provider.isBusy ||
+                        onPressed:
+                            provider.isBusy ||
                                 _partyLinksLoading ||
                                 _partyLinksFailed
                             ? null
@@ -535,9 +620,9 @@ class _ContractFormPageState extends State<ContractFormPage> {
                         label: Text(
                           _isEditing
                               ? (resources?.translate('contract.form.save') ??
-                                  'Save')
+                                    'Save')
                               : (resources?.translate('contract.form.create') ??
-                                  'Create Contract'),
+                                    'Create Contract'),
                         ),
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),

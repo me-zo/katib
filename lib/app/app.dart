@@ -8,14 +8,13 @@ import '../data/shared_preferences/settings_notifier.dart';
 import '../features/contacts/presentation/contacts_provider.dart';
 import '../features/contract/presentation/contract_provider.dart';
 import '../features/home/presentation/home_provider.dart';
+import '../features/payments/presentation/payments_provider.dart';
 import '../features/home/presentation/screens/splash.dart';
 import '../features/route_generator.dart';
 import 'localization/resources.dart';
 
 class MyApp extends StatefulWidget {
-  const MyApp({
-    super.key,
-  });
+  const MyApp({super.key});
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -29,14 +28,15 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider<SettingsNotifier>(
           create: (_) => sl<SettingsNotifier>(),
         ),
-        ChangeNotifierProvider<HomeProvider>(
-          create: (_) => sl<HomeProvider>(),
-        ),
+        ChangeNotifierProvider<HomeProvider>(create: (_) => sl<HomeProvider>()),
         ChangeNotifierProvider<ContractProvider>(
           create: (_) => sl<ContractProvider>(),
         ),
         ChangeNotifierProvider<ContactsProvider>(
           create: (_) => sl<ContactsProvider>(),
+        ),
+        ChangeNotifierProvider<PaymentsProvider>(
+          create: (_) => sl<PaymentsProvider>(),
         ),
       ],
       child: Consumer<SettingsNotifier>(
@@ -56,10 +56,7 @@ class _MyAppState extends State<MyApp> {
               Resources.delegate,
               GlobalWidgetsLocalizations.delegate,
             ],
-            supportedLocales: const [
-              Locale('en'),
-              Locale('ar'),
-            ],
+            supportedLocales: const [Locale('en'), Locale('ar')],
             localeResolutionCallback: (locale, supportedLocales) {
               for (var supportedLocale in supportedLocales) {
                 if (supportedLocale.languageCode == locale!.languageCode) {

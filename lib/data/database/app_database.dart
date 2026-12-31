@@ -16,6 +16,7 @@ class Contracts extends Table {
   TextColumn get purpose => text().nullable()();
   DateTimeColumn get createdDate =>
       dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get contractDate => dateTime().nullable()();
   DateTimeColumn get dueDate => dateTime().nullable()();
   TextColumn get status => text().withDefault(const Constant('draft'))();
   TextColumn get lenderName => text()();
@@ -24,13 +25,29 @@ class Contracts extends Table {
   TextColumn get notes => text().nullable()();
 }
 
+@TableIndex(
+  name: 'payments_contract_date_idx',
+  columns: {#contractId, #paymentDate},
+)
+class Payments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get contractId =>
+      integer().references(Contracts, #id, onDelete: KeyAction.cascade)();
+  RealColumn get amount => real()();
+  DateTimeColumn get paymentDate => dateTime()();
+  DateTimeColumn get recordedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get notes => text().nullable()();
+}
+
 class ContractParties extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get contractId =>
       integer().references(Contracts, #id, onDelete: KeyAction.cascade)();
-  IntColumn get contactId => integer()
-      .nullable()
-      .references(Contacts, #id, onDelete: KeyAction.setNull)();
+  IntColumn get contactId => integer().nullable().references(
+    Contacts,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   TextColumn get role => text()();
   TextColumn get name => text()();
   TextColumn get contact => text().nullable()();
@@ -44,23 +61,26 @@ class Contacts extends Table {
   TextColumn get contact => text().nullable()();
 }
 
-@DriftDatabase(tables: [Contracts, ContractParties, Contacts])
+@DriftDatabase(tables: [Contracts, ContractParties, Contacts, Payments])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        onUpgrade: (m, from, to) async {
-          if (from < 3) {
-            await m.createTable(contacts);
-          }
-          if (from < 2) {
-            await m.createTable(contractParties);
-            await customStatement('''
+    onCreate: (m) => m.createAll(),
+    beforeOpen: (_) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 3) {
+        await m.createTable(contacts);
+      }
+      if (from < 2) {
+        await m.createTable(contractParties);
+        await customStatement('''
               INSERT INTO contract_parties
                 (contract_id, role, name, represented_role)
               SELECT id, 'lender', lender_name, NULL FROM contracts
@@ -71,16 +91,23 @@ class AppDatabase extends _$AppDatabase {
               FROM contracts
               WHERE guardian_name IS NOT NULL AND TRIM(guardian_name) != ''
             ''');
-          }
-          if (from < 3) {
-            if (from >= 2) {
-              await m.addColumn(contractParties, contractParties.contactId);
-            }
-            await customStatement('''
+      }
+      if (from < 4) {
+        await m.addColumn(contracts, contracts.contractDate);
+        await customStatement(
+          'UPDATE contracts SET contract_date = created_date',
+        );
+        await m.createTable(payments);
+      }
+      if (from < 3) {
+        if (from >= 2) {
+          await m.addColumn(contractParties, contractParties.contactId);
+        }
+        await customStatement('''
               INSERT INTO contacts (name, contact)
               SELECT DISTINCT name, contact FROM contract_parties
             ''');
-            await customStatement('''
+        await customStatement('''
               UPDATE contract_parties
               SET contact_id = (
                 SELECT id FROM contacts
@@ -89,9 +116,9 @@ class AppDatabase extends _$AppDatabase {
                 LIMIT 1
               )
             ''');
-          }
-        },
-      );
+      }
+    },
+  );
 }
 
 LazyDatabase _openConnection() {

@@ -24,7 +24,10 @@ class _ContactsPageState extends State<ContactsPage> {
   @override
   void initState() {
     super.initState();
-    context.read<ContactsProvider>().loadContacts();
+    //todo make this async and await the loadContacts() method to avoid race conditions
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ContactsProvider>().loadContacts();
+    });
   }
 
   @override
@@ -35,15 +38,18 @@ class _ContactsPageState extends State<ContactsPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          resources?.translate(widget.selectionMode
-                  ? 'contacts.select.title'
-                  : 'contacts.title') ??
+          resources?.translate(
+                widget.selectionMode
+                    ? 'contacts.select.title'
+                    : 'contacts.title',
+              ) ??
               (widget.selectionMode ? 'Choose a contact' : 'Contacts'),
         ),
         actions: [
           if (_supportsSystemContactPicker)
             IconButton(
-              tooltip: resources?.translate('contacts.import') ??
+              tooltip:
+                  resources?.translate('contacts.import') ??
                   'Import from phone',
               onPressed: _importFromPhone,
               icon: const Icon(Icons.contact_phone_outlined),
@@ -69,8 +75,9 @@ class _ContactsPageState extends State<ContactsPage> {
                   ),
                   TextButton(
                     onPressed: provider.loadContacts,
-                    child:
-                        Text(resources?.translate('contract.retry') ?? 'Retry'),
+                    child: Text(
+                      resources?.translate('contract.retry') ?? 'Retry',
+                    ),
                   ),
                 ],
               ),
@@ -99,8 +106,9 @@ class _ContactsPageState extends State<ContactsPage> {
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
-                    leading:
-                        const CircleAvatar(child: Icon(Icons.person_outline)),
+                    leading: const CircleAvatar(
+                      child: Icon(Icons.person_outline),
+                    ),
                     title: Text(contact.name),
                     subtitle: contact.contact?.isNotEmpty == true
                         ? Text(contact.contact!)
@@ -158,6 +166,20 @@ class _ContactsPageState extends State<ContactsPage> {
 
   Future<void> _importFromPhone() async {
     try {
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        final permission = await phone_contacts.FlutterContacts.permissions
+            .request(phone_contacts.PermissionType.read);
+        if (permission != phone_contacts.PermissionStatus.granted &&
+            permission != phone_contacts.PermissionStatus.limited) {
+          if (mounted) {
+            CommonHelper.showSnackBar(
+              context,
+              'contacts.import.permissionRequired',
+            );
+          }
+          return;
+        }
+      }
       final picked = await phone_contacts.FlutterContacts.native.showPicker(
         properties: {
           phone_contacts.ContactProperty.phone,
@@ -304,8 +326,9 @@ class _ContactDialogState extends State<_ContactDialog> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.contact?.name ?? '');
-    _detailsController =
-        TextEditingController(text: widget.contact?.contact ?? '');
+    _detailsController = TextEditingController(
+      text: widget.contact?.contact ?? '',
+    );
   }
 
   @override
@@ -322,10 +345,12 @@ class _ContactDialogState extends State<_ContactDialog> {
         resources?.translate(key) ?? fallback;
 
     return AlertDialog(
-      title: Text(label(
-        widget.contact == null ? 'contacts.add' : 'contacts.edit',
-        widget.contact == null ? 'Add contact' : 'Edit contact',
-      )),
+      title: Text(
+        label(
+          widget.contact == null ? 'contacts.add' : 'contacts.edit',
+          widget.contact == null ? 'Add contact' : 'Edit contact',
+        ),
+      ),
       content: Form(
         key: _formKey,
         child: Column(
@@ -347,8 +372,10 @@ class _ContactDialogState extends State<_ContactDialog> {
               controller: _detailsController,
               keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(
-                labelText:
-                    label('contacts.details', 'Phone or email (optional)'),
+                labelText: label(
+                  'contacts.details',
+                  'Phone or email (optional)',
+                ),
                 border: const OutlineInputBorder(),
               ),
             ),

@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'feature_dependencies/contract_dep.dart';
+import 'feature_dependencies/payments_dep.dart';
 
 final sl = GetIt.instance;
 
@@ -28,6 +29,7 @@ class Dependencies {
 
     homeDependencies(sl);
     contractDependencies(sl);
+    paymentsDependencies(sl);
     contactsDependencies(sl);
   }
 }
