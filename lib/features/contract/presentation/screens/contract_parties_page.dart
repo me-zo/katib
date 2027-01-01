@@ -1,4 +1,5 @@
 import 'package:katib/app/localization/resources.dart';
+import 'package:katib/core/common/widgets/material_card.dart';
 import 'package:katib/core/helpers/common_helper.dart';
 import 'package:katib/data/database/app_database.dart';
 import 'package:katib/features/contacts/presentation/contacts_provider.dart';
@@ -83,7 +84,8 @@ class _ContractPartiesPageState extends State<ContractPartiesPage> {
               final party = provider.parties[index];
               final isEditable =
                   party.role == 'witness' || party.role == 'guardian';
-              return Card(
+              return MaterialCard(
+                borderRadius: BorderRadius.circular(12),
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
                   leading: CircleAvatar(child: Icon(_roleIcon(party.role))),

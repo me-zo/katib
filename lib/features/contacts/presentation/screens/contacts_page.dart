@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_contacts/flutter_contacts.dart' as phone_contacts;
+import 'package:katib/core/common/widgets/material_card.dart';
 import 'package:katib/core/helpers/common_helper.dart';
 import 'package:katib/data/database/app_database.dart';
 import 'package:katib/features/contacts/presentation/contacts_provider.dart';
@@ -103,7 +104,8 @@ class _ContactsPageState extends State<ContactsPage> {
               itemCount: provider.contacts.length,
               itemBuilder: (context, index) {
                 final contact = provider.contacts[index];
-                return Card(
+                return MaterialCard(
+                  borderRadius: BorderRadius.circular(12),
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
                     leading: const CircleAvatar(

@@ -1,4 +1,5 @@
 import 'package:katib/app/localization/resources.dart';
+import 'package:katib/core/common/widgets/material_card.dart';
 import 'package:katib/core/helpers/common_helper.dart';
 import 'package:katib/features/contract/presentation/screens/contract_detail_page.dart';
 import 'package:katib/features/payments/presentation/payments_provider.dart';
@@ -77,7 +78,8 @@ class _PaymentsHistoryPageState extends State<PaymentsHistoryPage> {
               separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final (payment, contract) = provider.history[index];
-                return Card(
+                return MaterialCard(
+                  borderRadius: BorderRadius.circular(12),
                   child: ListTile(
                     leading: const CircleAvatar(
                       child: Icon(Icons.payments_outlined),

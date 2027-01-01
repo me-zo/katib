@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' hide Column;
+import 'package:flutter/services.dart';
 import 'package:katib/core/helpers/common_helper.dart';
 import 'package:katib/data/database/app_database.dart';
 import 'package:katib/features/contacts/presentation/contacts_provider.dart';
@@ -399,7 +400,11 @@ class _ContractFormPageState extends State<ContractFormPage> {
                           Expanded(
                             child: TextFormField(
                               controller: _currencyController,
+                              maxLength: 5,
+                              maxLengthEnforcement: MaxLengthEnforcement
+                                  .truncateAfterCompositionEnds,
                               decoration: InputDecoration(
+                                counter: const SizedBox.shrink(),
                                 labelText:
                                     resources?.translate('contract.currency') ??
                                     'Currency',

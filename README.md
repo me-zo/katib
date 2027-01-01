@@ -15,7 +15,8 @@ This app serves as a digital **scribe (كاتِب)** that helps Muslims document
 - 👥 **Witness Management** — Invite and confirm witnesses for every contract
 - 🛡️ **Guardian Support** — Allow representatives to act on behalf of incapable debtors
 - 💰 **Payment Tracking** — Track installments and auto-settle when debt is paid
-- 📄 **PDF Export** — Generate professional contract documents
+- 🖼️ **Agreement Proofs** — Attach images as evidence of the other party's agreement (planned)
+- 📄 **PDF Export** — Generate loan contract documents with proof images and lock contract details after export (planned)
 - 🔔 **Reminders** — Never miss a payment due date
 - 🌙 **Light & Dark Themes**
 - 🌐 **English & Arabic** — Full localization with RTL support
@@ -26,20 +27,20 @@ This project follows **Clean Architecture** principles inspired by [mezo's archi
 
 ```
 lib/
-├── main.dart
+├── main.dart                           # Initializes logging and dependency registration
 ├── app/                                # App-level config
-│   ├── app.dart                        # MyApp root widget (MultiProvider + MaterialApp)
-│   ├── app_theme/
-│   │   └── themes.dart                 # Light & Dark Material 3 themes
+│   ├── app.dart                        # Providers, MaterialApp, responsive layout, focus dismissal
+│   ├── themes.dart                     # Light & Dark Material 3 themes
 │   └── localization/
 │       ├── resources.dart              # Custom JSON-based LocalizationsDelegate
 │       └── resources/
 │           ├── en.json                 # English strings
 │           └── ar.json                 # Arabic strings
 ├── core/                               # Shared cross-cutting concerns
-│   ├── exports.dart                    # Barrel file
 │   ├── common/
-│   │   └── base_provider.dart          # BaseProvider with setBusy()/setIdle()
+│   │   ├── base_provider.dart          # BaseProvider with setBusy()/setIdle()
+│   │   └── widgets/
+│   │       └── material_card.dart      # Shared theme-aware card with shadows, gradients, and images
 │   ├── dependency_registrar/
 │   │   ├── dependencies.dart           # GetIt manual DI setup
 │   │   └── feature_dependencies/       # Per-feature DI registration
@@ -48,12 +49,14 @@ lib/
 │   │   └── error_handler.dart          # ErrorHandler with dartz Either
 │   ├── fixtures/                       # Constants (app keys, language/theme codes)
 │   ├── helpers/
-│   │   └── common_helper.dart          # Shared snackbar and date helpers
+│   │   ├── common_helper.dart          # Shared snackbar and date helpers
+│   │   ├── logger.dart                 # Debug logging and categorized messages
+│   │   └── validation_helper.dart      # Shared validation helpers
 │   └── network/
 │       └── connection_checker.dart     # Abstract + Impl connectivity check
 ├── data/                               # Data layer (global)
 │   ├── database/
-│   │   └── app_database.dart           # Shared Drift database with contracts, parties, and contacts
+│   │   └── app_database.dart           # Shared Drift database: contracts, parties, contacts, payments
 │   └── shared_preferences/
 │       └── settings_notifier.dart      # ChangeNotifier for theme/locale
 └── features/                           # Feature modules
@@ -97,6 +100,11 @@ lib/
         └── presentation/
             └── settings_page.dart      # Language and theme preferences
 ```
+
+The diagram describes the current implementation; renaming `features/contract/`
+to the loan-contract feature is planned for Phase 4. `MaterialCard` provides a
+shared card style, while the app-level gesture handler dismisses focus on
+background taps without requiring a custom scaffold on every screen.
 
 Contacts are an independent feature with their own data, domain, and presentation
 layers. Contract and party workflows reference contacts through IDs, while
@@ -191,10 +199,18 @@ flutter run
 - [x] Compact contract details page (summary card, then plain information, parties, notes, and payments sections)
 - [x] Notes field with three-line minimum that grows vertically
 - [x] Home dashboard with contract overview stats and feature cards; drawer ordered Contracts, Contacts, History, Settings with descriptions
-- [x] English and Arabic strings for all of the above### ⬜ Phase 4 — Polish & Export
+- [x] English and Arabic strings for all of the above
 
-### ⬜ Phase 4 — Polish & Export
-- [ ] PDF export of contracts
+### ⬜ Phase 4 — Loan Contracts, Proofs & PDF Export
+- [ ] Rename the contract feature to **loan contracts** throughout the app, including English and Arabic UI text and localization keys, and update the feature folder structure, files, identifiers, imports, and routing as appropriate. Preserve existing data during the transition.
+- [ ] Add image proofs of the other party's agreement to the loan contract form, with persistent storage for multiple images per contract.
+- [ ] Show proof images in a grid of preview cards on the loan contract details page, above the payments section, with a plus card to add more proofs before export.
+- [ ] Apply a more rounded default text-field and input border style globally through the app theme, including forms throughout the app.
+- [ ] Export loan contracts as PDFs, placing the attached proof images underneath the contract details.
+- [ ] After a successful PDF export, persistently lock the loan contract's details, parties, and proofs against further modification; allow new payments to be added but prevent other changes, including deleting recorded payments. Enforce the lock in both the UI and data layer, including after an app restart; do not lock on a failed or cancelled export.
+- [ ] Test proof uploads and persistence, PDF contents, the export lock, allowed payment additions, and blocked changes, including existing contracts and English/Arabic UI.
+
+### ⬜ Phase 5 — Reminders & Cloud Sync
 - [ ] Payment reminders / notifications
 - [ ] Supabase cloud sync (minimal)
 

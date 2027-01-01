@@ -1,5 +1,5 @@
+import 'package:katib/core/common/widgets/material_card.dart';
 import 'package:katib/core/helpers/common_helper.dart';
-import 'package:katib/data/database/app_database.dart';
 import 'package:katib/features/contract/presentation/contract_provider.dart';
 import 'package:katib/features/contract/presentation/screens/contract_detail_page.dart';
 import 'package:katib/features/contract/presentation/screens/contract_form_page.dart';
@@ -56,8 +56,9 @@ class _ContractListPageState extends State<ContractListPage> {
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () => provider.loadContracts(),
-                    child:
-                        Text(resources?.translate('contract.retry') ?? 'Retry'),
+                    child: Text(
+                      resources?.translate('contract.retry') ?? 'Retry',
+                    ),
                   ),
                 ],
               ),
@@ -79,18 +80,16 @@ class _ContractListPageState extends State<ContractListPage> {
                     const SizedBox(height: 24),
                     Text(
                       resources?.translate('home.empty') ?? 'No contracts yet',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: Colors.grey,
-                          ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(color: Colors.grey),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       resources?.translate('contract.list.emptyHint') ??
                           'Tap + to create your first contract',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.grey,
-                          ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: Colors.grey),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -106,7 +105,106 @@ class _ContractListPageState extends State<ContractListPage> {
               itemCount: provider.contracts.length,
               itemBuilder: (context, index) {
                 final contract = provider.contracts[index];
-                return _ContractCard(contract: contract);
+                final resources = Resources.of(context);
+                final colorScheme = Theme.of(context).colorScheme;
+                final textTheme = Theme.of(context).textTheme;
+
+                return MaterialCard(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(16),
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () async {
+                    final result = await Navigator.of(context).pushNamed(
+                      ContractDetailPage.routeName,
+                      arguments: contract,
+                    );
+                    if (result == true && context.mounted) {
+                      context.read<ContractProvider>().loadContracts();
+                    }
+                  },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          _TypeBadge(type: contract.type, resources: resources),
+                          const Spacer(),
+                          _StatusChip(
+                            status: contract.status,
+                            resources: resources,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        '${contract.amount.toStringAsFixed(2)} ${contract.currency}',
+                        style: textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: colorScheme.primary,
+                        ),
+                      ),
+                      if (contract.purpose != null &&
+                          contract.purpose!.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          contract.purpose!,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: Colors.grey[600],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.person_outline,
+                            size: 16,
+                            color: Colors.grey[600],
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              '${resources?.translate('contract.lender') ?? 'Lender'}: ${contract.lenderName}',
+                              style: textTheme.bodySmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Icon(Icons.person, size: 16, color: Colors.grey[600]),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              '${resources?.translate('contract.borrower') ?? 'Borrower'}: ${contract.borrowerName}',
+                              style: textTheme.bodySmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (contract.dueDate != null) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.calendar_today,
+                              size: 14,
+                              color: Colors.grey[600],
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${resources?.translate('contract.dueDate') ?? 'Due'}: ${CommonHelper.formatDate(contract.dueDate!)}',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                );
               },
             ),
           );
@@ -114,125 +212,13 @@ class _ContractListPageState extends State<ContractListPage> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          final created = await Navigator.of(context).pushNamed(
-            ContractFormPage.routeName,
-          );
+          final created = await Navigator.of(context)
+              .pushNamed(ContractFormPage.routeName);
           if (created == true && mounted) {
             context.read<ContractProvider>().loadContracts();
           }
         },
         child: const Icon(Icons.add),
-      ),
-    );
-  }
-}
-
-// ─── Contract Card Widget ──────────────────────────────────────────────
-
-class _ContractCard extends StatelessWidget {
-  final Contract contract;
-
-  const _ContractCard({required this.contract});
-
-  @override
-  Widget build(BuildContext context) {
-    final resources = Resources.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () async {
-          final result = await Navigator.of(context).pushNamed(
-            ContractDetailPage.routeName,
-            arguments: contract,
-          );
-          if (result == true && context.mounted) {
-            context.read<ContractProvider>().loadContracts();
-          }
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ── Header: type badge + status ──
-              Row(
-                children: [
-                  _TypeBadge(type: contract.type, resources: resources),
-                  const Spacer(),
-                  _StatusChip(status: contract.status, resources: resources),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // ── Amount ──
-              Text(
-                '${contract.amount.toStringAsFixed(2)} ${contract.currency}',
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.primary,
-                ),
-              ),
-              if (contract.purpose != null && contract.purpose!.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  contract.purpose!,
-                  style:
-                      textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-              const SizedBox(height: 12),
-
-              // ── Parties ──
-              Row(
-                children: [
-                  Icon(Icons.person_outline, size: 16, color: Colors.grey[600]),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      '${resources?.translate('contract.lender') ?? 'Lender'}: ${contract.lenderName}',
-                      style: textTheme.bodySmall,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Icon(Icons.person, size: 16, color: Colors.grey[600]),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      '${resources?.translate('contract.borrower') ?? 'Borrower'}: ${contract.borrowerName}',
-                      style: textTheme.bodySmall,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-
-              // ── Due date ──
-              if (contract.dueDate != null) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(Icons.calendar_today,
-                        size: 14, color: Colors.grey[600]),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${resources?.translate('contract.dueDate') ?? 'Due'}: '
-                      '${CommonHelper.formatDate(contract.dueDate!)}',
-                      style: textTheme.bodySmall
-                          ?.copyWith(color: Colors.grey[600]),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -309,8 +295,11 @@ class _StatusChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style:
-            TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
+        style: TextStyle(
+          fontSize: 11,
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

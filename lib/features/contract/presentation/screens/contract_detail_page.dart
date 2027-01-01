@@ -1,4 +1,5 @@
 import 'package:katib/app/localization/resources.dart';
+import 'package:katib/core/common/widgets/material_card.dart';
 import 'package:katib/core/helpers/common_helper.dart';
 import 'package:katib/data/database/app_database.dart';
 import 'package:katib/features/contacts/presentation/contacts_provider.dart';
@@ -157,7 +158,8 @@ class _ContractDetailPageState extends State<ContractDetailPage> {
                 final remaining = (contract.amount - paid)
                     .clamp(0, contract.amount)
                     .toDouble();
-                return Card(
+                return MaterialCard(
+                  borderRadius: BorderRadius.circular(12),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(

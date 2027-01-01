@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 class Resources {
   final Locale locale;
-  late Map<String, String> _localizedStrings;
+  static const _supportedLanguages = ['en', 'ar'];
+  late Map<String, dynamic> _localizedStrings;
 
   Resources(this.locale);
 
@@ -15,7 +16,8 @@ class Resources {
 
   Future<bool> load() async {
     String jsonString = await rootBundle.loadString(
-        'lib/app/localization/resources/${locale.languageCode}.json');
+      'lib/app/localization/resources/${locale.languageCode}.json',
+    );
     Map<String, dynamic> jsonMap = json.decode(jsonString);
 
     _localizedStrings = jsonMap.map((key, value) {
@@ -26,7 +28,7 @@ class Resources {
   }
 
   String translate(String key) {
-    return _localizedStrings[key] ?? key;
+    return (_localizedStrings[key] ?? key).toString();
   }
 
   static const LocalizationsDelegate<Resources> delegate = _ResourcesDelegate();
@@ -36,9 +38,8 @@ class _ResourcesDelegate extends LocalizationsDelegate<Resources> {
   const _ResourcesDelegate();
 
   @override
-  bool isSupported(Locale locale) {
-    return ['en', 'ar'].contains(locale.languageCode);
-  }
+  bool isSupported(Locale locale) =>
+      Resources._supportedLanguages.contains(locale.languageCode);
 
   @override
   Future<Resources> load(Locale locale) async {

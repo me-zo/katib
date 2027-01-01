@@ -1,4 +1,5 @@
 import 'package:katib/app/localization/resources.dart';
+import 'package:katib/core/common/widgets/material_card.dart';
 import 'package:katib/core/helpers/common_helper.dart';
 import 'package:katib/data/database/app_database.dart';
 import 'package:katib/features/payments/presentation/payments_provider.dart';
@@ -128,7 +129,8 @@ class _PaymentFormPageState extends State<PaymentFormPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Card(
+                    MaterialCard(
+                      borderRadius: BorderRadius.circular(12),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(

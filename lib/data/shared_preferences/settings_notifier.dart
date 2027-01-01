@@ -1,4 +1,4 @@
-import 'package:katib/app/app_theme/themes.dart';
+import 'package:katib/app/themes.dart';
 import 'package:katib/core/dependency_registrar/dependencies.dart';
 import 'package:katib/core/fixtures/language_codes.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +17,8 @@ class SettingsNotifier extends ChangeNotifier {
   }
 
   Locale get getLocale {
-    String code = _preferences.getString(LanguageCodes.preferencesKey) ??
+    String code =
+        _preferences.getString(LanguageCodes.preferencesKey) ??
         LanguageCodes.english;
     return _selectLocale(code);
   }

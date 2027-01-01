@@ -8,8 +8,8 @@ import '../data/shared_preferences/settings_notifier.dart';
 import '../features/contacts/presentation/contacts_provider.dart';
 import '../features/contract/presentation/contract_provider.dart';
 import '../features/home/presentation/home_provider.dart';
-import '../features/payments/presentation/payments_provider.dart';
 import '../features/home/presentation/screens/splash.dart';
+import '../features/payments/presentation/payments_provider.dart';
 import '../features/route_generator.dart';
 import 'localization/resources.dart';
 
@@ -42,13 +42,17 @@ class _MyAppState extends State<MyApp> {
       child: Consumer<SettingsNotifier>(
         builder: (context, settings, child) {
           return MaterialApp(
-            builder: (context, widget) => ResponsiveBreakpoints.builder(
-              child: widget!,
-              breakpoints: const [
-                Breakpoint(start: 0, end: 450, name: MOBILE),
-                Breakpoint(start: 451, end: 800, name: TABLET),
-                Breakpoint(start: 801, end: double.infinity, name: DESKTOP),
-              ],
+            builder: (context, widget) => GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: ResponsiveBreakpoints.builder(
+                child: widget!,
+                breakpoints: const [
+                  Breakpoint(start: 0, end: 450, name: MOBILE),
+                  Breakpoint(start: 451, end: 800, name: TABLET),
+                  Breakpoint(start: 801, end: double.infinity, name: DESKTOP),
+                ],
+              ),
             ),
             debugShowCheckedModeBanner: false,
             restorationScopeId: 'app',
@@ -68,7 +72,7 @@ class _MyAppState extends State<MyApp> {
             locale: settings.getLocale,
             theme: settings.getTheme,
             darkTheme: settings.getTheme,
-            onGenerateRoute: RouteGenerator().call,
+            onGenerateRoute: RouteGenerator.generateRoute,
             home: const Splash(),
           );
         },
